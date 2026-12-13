@@ -7,10 +7,7 @@ import type { CloudProviderId } from "@/lib/cloud/types";
 
 export const Route = createFileRoute("/cloud-callback")({
   head: () => ({
-    meta: [
-      { title: "Connecting cloud backup — NextOnList" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Connecting cloud backup — Aasma" }, { name: "robots", content: "noindex" }],
   }),
   component: CloudCallbackPage,
 });
@@ -44,8 +41,7 @@ function CloudCallbackPage() {
       };
       try {
         const raw = localStorage.getItem(PENDING_KEY);
-        if (!raw)
-          return fail("No sign-in was started. Return to NextOnList Settings and try again.");
+        if (!raw) return fail("No sign-in was started. Return to Aasma Settings and try again.");
         const pending = JSON.parse(raw) as PendingOAuth;
         if (Date.now() - pending.createdAt > 10 * 60 * 1000) {
           return fail("This sign-in expired. Return to Settings and connect again.");

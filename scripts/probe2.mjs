@@ -61,7 +61,7 @@ await a.getByRole("button", { name: "Create account" }).click();
 await a.locator("p.select-all").waitFor({ timeout: 30_000 });
 const phrase = (await a.locator("p.select-all").innerText()).trim();
 await a.getByRole("checkbox").check();
-await a.getByRole("button", { name: /Continue to NextOnList/ }).click();
+await a.getByRole("button", { name: /Continue to Aasma/ }).click();
 await a.waitForURL(/dashboard/, { timeout: 30_000 });
 await a.getByRole("link", { name: /Tasks/ }).first().click();
 await a.waitForTimeout(1200);

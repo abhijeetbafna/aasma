@@ -135,6 +135,19 @@ without an Apple Developer server component) are documented infeasible in
 `docs/CLOUD_BACKUP.md`. Cloud backup never replaces relay sync and relay
 sync never depends on it.
 
+## Catchphrase quick-unlock (this device only)
+
+An optional catchphrase (8+ characters, set at signup or in Settings →
+Security & data, authorized by the current password) stores a second,
+separately wrapped copy of the vault payload in this device's IndexedDB so
+the sign-in screen can unlock with catchphrase instead of password. It is
+deliberately **not** a recovery credential: a short human passphrase must
+never wrap the seed for storage or publication (offline-brute-forceable),
+so the 24-word phrase remains the only way to restore on a new device —
+stated in the UI at every catchphrase prompt. Changing the password does
+not invalidate the catchphrase (independent wrap); removing it requires the
+current password. See `identity.ts` (`setCatchphrase`/`unlockWithCatchphrase`).
+
 ## Known limitations (honest list)
 
 1. At-rest data on an unlocked/shared device profile is readable by anyone with

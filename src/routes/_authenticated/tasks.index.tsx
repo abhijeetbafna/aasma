@@ -36,12 +36,12 @@ export const Route = createFileRoute("/_authenticated/tasks/")({
   }),
   head: () => ({
     meta: [
-      { title: "Tasks — NextOnList" },
+      { title: "Tasks — Aasma" },
       {
         name: "description",
         content: "Filter, sort and nest your tasks and sub-tasks in one focused list.",
       },
-      { property: "og:title", content: "Tasks — NextOnList" },
+      { property: "og:title", content: "Tasks — Aasma" },
       {
         property: "og:description",
         content: "Filter, sort and nest your tasks and sub-tasks in one focused list.",
@@ -95,12 +95,12 @@ function TasksPage() {
 
   return (
     <div className="space-y-5">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate font-display text-2xl font-extrabold tracking-tight">
+          <h1 className="truncate font-display text-[1.6rem] leading-tight font-extrabold tracking-tight">
             {activeBucket ? `${activeBucket.icon} ${activeBucket.name}` : "All tasks"}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {roots.length} task{roots.length === 1 ? "" : "s"}
             {q ? ` matching “${q}”` : ""}
           </p>
@@ -110,31 +110,35 @@ function TasksPage() {
         </Button>
       </header>
 
-      {/* Status Legend & Progress Banner */}
-      <div className="surface-card p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-bold text-foreground">Status Legend:</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-400">
-              <span className="size-2 rounded-full bg-slate-400" /> To Do ({todoCount})
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400">
-              <span className="size-2 rounded-full bg-blue-500" /> In Progress ({inProgressCount})
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
-              <span className="size-2 rounded-full bg-amber-500" /> On Hold ({onHoldCount})
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="size-2 rounded-full bg-emerald-500" /> Done ({doneCount})
-            </span>
+      {/* Status ledger: counts by state, then one progress rule. */}
+      <div className="border-y border-border py-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            {(
+              [
+                ["To do", todoCount, "bg-muted-foreground/50"],
+                ["In progress", inProgressCount, "bg-p-medium"],
+                ["On hold", onHoldCount, "bg-p-high"],
+                ["Done", doneCount, "bg-success"],
+              ] as const
+            ).map(([label, count, dot]) => (
+              <span
+                key={label}
+                className="inline-flex items-center gap-1.5 font-medium text-muted-foreground"
+              >
+                <span className={cn("size-1.5 rounded-full", dot)} />
+                {label}
+                <span className="font-mono text-foreground tabular-nums">{count}</span>
+              </span>
+            ))}
           </div>
 
-          <span className="font-bold text-muted-foreground font-mono">
-            {doneCount}/{totalTasks} Completed ({progressPercent}%)
+          <span className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+            {doneCount}/{totalTasks} complete · {progressPercent}%
           </span>
         </div>
 
-        <Progress value={progressPercent} className="h-2" />
+        <Progress value={progressPercent} className="mt-3 h-1" />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -163,8 +167,8 @@ function TasksPage() {
             <Button variant="outline" className="gap-2">
               <Filter className="size-4" /> Filters
               {activeFilterCount > 0 && (
-                <span className="rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
-                  {activeFilterCount}
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  ({activeFilterCount})
                 </span>
               )}
             </Button>
@@ -174,14 +178,16 @@ function TasksPage() {
               <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Status
               </p>
-              <div className="flex gap-1 rounded-full bg-muted p-1">
+              <div className="flex gap-4">
                 {(["all", "open", "done"] as const).map((s) => (
                   <button
                     key={s}
                     onClick={() => setFilters((f) => ({ ...f, status: s }))}
                     className={cn(
-                      "flex-1 rounded-full px-2 py-1 text-xs font-semibold capitalize",
-                      filters.status === s ? "bg-card shadow-sm" : "text-muted-foreground",
+                      "cursor-pointer pb-0.5 text-xs font-medium capitalize transition-colors duration-150",
+                      filters.status === s
+                        ? "text-foreground underline decoration-primary decoration-2 underline-offset-4"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {s}

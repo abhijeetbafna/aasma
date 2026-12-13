@@ -516,6 +516,7 @@ export async function hasVault(): Promise<boolean> {
 export async function deleteVault(): Promise<void> {
   session = undefined;
   await kvDel(VAULT_KEY);
+  await kvDel(CATCHPHRASE_VAULT_KEY);
 }
 
 /* ---------------- account lifecycle ---------------- */
@@ -554,16 +555,23 @@ export async function createIdentity(input: {
   return { user, mnemonic, npub: npubFromPubkeyHex(pubkeyHex) };
 }
 
-export async function unlock(input: { email: string; password: string }): Promise<LocalUser> {
-  const vault = await kvGet<VaultRecord>(VAULT_KEY);
-  if (!vault) {
-    throw new IdentityError(
-      "NO_VAULT",
-      "No local account exists on this device yet. Create one, or restore with your recovery phrase.",
-    );
+async function openSessionFromVault(
+  vaultKey: string,
+  vault: VaultRecord,
+  secret: string,
+  email: string,
+  kind: "password" | "catchphrase",
+): Promise<LocalUser> {
+  let payload: VaultPayload;
+  try {
+    payload = await unwrapPayload(vault, secret);
+  } catch (err) {
+    if (kind === "catchphrase" && err instanceof IdentityError && err.code === "WRONG_PASSWORD") {
+      throw new IdentityError("WRONG_PASSWORD", "Incorrect catchphrase. Check it and try again.");
+    }
+    throw err;
   }
-  const payload = await unwrapPayload(vault, input.password);
-  if (payload.email !== input.email.trim().toLowerCase()) {
+  if (payload.email !== email.trim().toLowerCase()) {
     session = undefined;
     throw new IdentityError(
       "EMAIL_MISMATCH",
@@ -573,7 +581,7 @@ export async function unlock(input: { email: string; password: string }): Promis
   // Migrate legacy v1 vaults: mint a device keypair and re-wrap in place.
   const hadDevice = !!(payload.devicePrivB64 && payload.devicePubHex && payload.deviceId);
   const { payload: migrated, device } = payloadWithDevice(payload);
-  if (!hadDevice) await kvSet(VAULT_KEY, await wrapPayload(migrated, input.password));
+  if (!hadDevice) await kvSet(vaultKey, await wrapPayload(migrated, secret));
   const seed = payload.seedB64 ? b64ToBytes(payload.seedB64) : new Uint8Array(0);
   const dataEpoch = payload.dataKeyB64 ? (payload.dataEpoch ?? 0) : 0;
   const epochKeys = new Map<number, Uint8Array>([
@@ -582,6 +590,76 @@ export async function unlock(input: { email: string; password: string }): Promis
   const user = setSession(seed, payload.email, payload.pubkeyHex, device, epochKeys, dataEpoch);
   await loadEpochStore();
   return user;
+}
+
+export async function unlock(input: { email: string; password: string }): Promise<LocalUser> {
+  const vault = await kvGet<VaultRecord>(VAULT_KEY);
+  if (!vault) {
+    throw new IdentityError(
+      "NO_VAULT",
+      "No local account exists on this device yet. Create one, or restore with your recovery phrase.",
+    );
+  }
+  return openSessionFromVault(VAULT_KEY, vault, input.password, input.email, "password");
+}
+
+/* ---------------- catchphrase quick-unlock (this device only) ----------------
+ * A catchphrase is a second, separately-wrapped copy of the same vault
+ * payload stored only in this device's IndexedDB. It unlocks THIS device
+ * without the (longer) password. It is NOT a recovery credential: the
+ * 24-word phrase remains the only way to restore on a new device, and a
+ * short human passphrase must never wrap the seed for publication (it
+ * would be offline-brute-forceable). Minimum 8 characters by product
+ * requirement; the primary password (12+) remains the stronger credential. */
+
+const CATCHPHRASE_VAULT_KEY = "identity-vault-catchphrase-v1";
+export const CATCHPHRASE_MIN_LENGTH = 8;
+
+function assertCatchphrase(catchphrase: string): void {
+  if (!catchphrase || catchphrase.length < CATCHPHRASE_MIN_LENGTH) {
+    throw new Error(`Catchphrase must be at least ${CATCHPHRASE_MIN_LENGTH} characters.`);
+  }
+}
+
+export async function hasCatchphrase(): Promise<boolean> {
+  return !!(await kvGet<VaultRecord>(CATCHPHRASE_VAULT_KEY));
+}
+
+/** Set (or replace) the catchphrase, authorized by the current password. */
+export async function setCatchphrase(catchphrase: string, currentPassword: string): Promise<void> {
+  assertCatchphrase(catchphrase);
+  const vault = await kvGet<VaultRecord>(VAULT_KEY);
+  if (!vault) throw new IdentityError("NO_VAULT", "No local account exists on this device yet.");
+  const payload = await unwrapPayload(vault, currentPassword);
+  await kvSet(CATCHPHRASE_VAULT_KEY, await wrapPayload(payload, catchphrase));
+}
+
+/** Remove the catchphrase, authorized by the current password. */
+export async function removeCatchphrase(currentPassword: string): Promise<void> {
+  const vault = await kvGet<VaultRecord>(VAULT_KEY);
+  if (!vault) throw new IdentityError("NO_VAULT", "No local account exists on this device yet.");
+  await unwrapPayload(vault, currentPassword); // verify password before removal
+  await kvDel(CATCHPHRASE_VAULT_KEY);
+}
+
+export async function unlockWithCatchphrase(input: {
+  email: string;
+  catchphrase: string;
+}): Promise<LocalUser> {
+  const vault = await kvGet<VaultRecord>(CATCHPHRASE_VAULT_KEY);
+  if (!vault) {
+    throw new IdentityError(
+      "NO_VAULT",
+      "No catchphrase is set on this device. Unlock with your password instead.",
+    );
+  }
+  return openSessionFromVault(
+    CATCHPHRASE_VAULT_KEY,
+    vault,
+    input.catchphrase,
+    input.email,
+    "catchphrase",
+  );
 }
 
 export async function restoreFromPhrase(input: {

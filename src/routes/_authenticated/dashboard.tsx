@@ -1,36 +1,30 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Bar,
-  BarChart,
   CartesianGrid,
-  Cell,
   Legend,
   Line,
   LineChart,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, CheckCircle2, Clock, ListTodo } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHabitLogs, useHabits, useTasks } from "@/lib/api";
 import { PRIORITIES, type Task } from "@/lib/types";
 import { isOverdue } from "@/lib/task-utils";
-import { SectionHeading } from "@/components/bits";
+import { PriorityDot, SectionHeading } from "@/components/bits";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — NextOnList" },
+      { title: "Dashboard — Aasma" },
       {
         name: "description",
         content: "See completion rates, priority mix and workload across the week, month and year.",
       },
-      { property: "og:title", content: "Dashboard — NextOnList" },
+      { property: "og:title", content: "Dashboard — Aasma" },
       {
         property: "og:description",
         content: "See completion rates, priority mix and workload across the week, month and year.",
@@ -149,15 +143,17 @@ function DashboardPage() {
           <h1 className="font-display text-2xl font-extrabold tracking-tight">Dashboard</h1>
           <p className="text-sm text-muted-foreground">Where your {range} actually went.</p>
         </div>
-        <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
+        <div className="flex shrink-0 items-baseline gap-4 text-xs">
           {(["week", "month", "year"] as Range[]).map((r) => (
             <button
               key={r}
               aria-pressed={range === r}
               onClick={() => setRange(r)}
               className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold capitalize",
-                range === r ? "bg-card shadow-sm" : "text-muted-foreground",
+                "cursor-pointer pb-1 font-medium capitalize transition-colors duration-150",
+                range === r
+                  ? "text-foreground underline decoration-primary decoration-2 underline-offset-4"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {r}
@@ -166,37 +162,45 @@ function DashboardPage() {
         </div>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          icon={ListTodo}
-          label="Tasks"
-          value={parents.length}
-          hint={`${subs.length} sub-tasks`}
-        />
-        <StatCard
-          icon={CheckCircle2}
-          label="Completed"
-          value={done.length}
-          hint={`${rate}% completion`}
-          tone="success"
-        />
-        <StatCard
-          icon={AlertTriangle}
-          label="Overdue"
-          value={overdue.length}
-          hint="across all time"
-          tone="danger"
-        />
-        <StatCard
-          icon={Clock}
-          label="Habits today"
-          value={`${habitsDoneToday}/${habits.length}`}
-          hint="checked in"
-        />
+      <div className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
+        {[
+          { label: "Tasks", value: parents.length, hint: `${subs.length} sub-tasks` },
+          { label: "Completed", value: done.length, hint: `${rate}% completion`, tone: "success" },
+          { label: "Overdue", value: overdue.length, hint: "across all time", tone: "danger" },
+          {
+            label: "Habits today",
+            value: `${habitsDoneToday}/${habits.length}`,
+            hint: "checked in",
+          },
+        ].map((stat, i) => (
+          <div
+            key={stat.label}
+            className={cn(
+              "px-4 py-5",
+              i % 2 === 1 && "border-l border-border",
+              i > 1 && "border-t border-border lg:border-t-0",
+              i > 0 && "lg:border-l lg:border-border",
+            )}
+          >
+            <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+              {stat.label}
+            </p>
+            <p
+              className={cn(
+                "mt-1.5 font-display text-[2rem] leading-none font-extrabold tracking-tight tabular-nums",
+                stat.tone === "success" && "text-success",
+                stat.tone === "danger" && "text-destructive",
+              )}
+            >
+              {stat.value}
+            </p>
+            <p className="mt-1 text-[11px] text-muted-foreground">{stat.hint}</p>
+          </div>
+        ))}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="surface-card p-5 lg:col-span-2">
+        <div className="border-t border-border pt-4 lg:col-span-2">
           <SectionHeading title="Created vs completed" />
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -240,33 +244,38 @@ function DashboardPage() {
           </p>
         </div>
 
-        <div className="surface-card p-5">
+        <div className="border-t border-border pt-4">
           <SectionHeading title="Priority mix" />
-          <div className="h-64">
-            {priorityData.length ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={priorityData}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={50}
-                    outerRadius={80}
+          {priorityData.length ? (
+            <ul className="grid gap-2.5">
+              {priorityData.map((d) => {
+                const p = PRIORITIES.find((x) => x.label === d.name);
+                const share = Math.round((d.value / Math.max(1, scoped.length)) * 100);
+                return (
+                  <li
+                    key={d.name}
+                    className="grid grid-cols-[auto_1fr_auto] items-center gap-3 text-sm"
                   >
-                    {priorityData.map((d) => (
-                      <Cell key={d.name} fill={d.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            ) : (
-              <p className="pt-20 text-center text-sm text-muted-foreground">
-                No tasks in this range yet.
-              </p>
-            )}
-          </div>
+                    <span className="flex items-center gap-2">
+                      {p && <PriorityDot priority={p.value} />}
+                      {d.name}
+                    </span>
+                    <span className="h-1 overflow-hidden rounded-full bg-muted">
+                      <span
+                        className="block h-full rounded-full bg-primary/40"
+                        style={{ width: `${share}%` }}
+                      />
+                    </span>
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                      {d.value}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="py-6 text-sm text-muted-foreground">No tasks in this range yet.</p>
+          )}
           <p className="sr-only">
             Priority mix for the selected {range}:{" "}
             {priorityData.length
@@ -278,34 +287,47 @@ function DashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="surface-card p-5">
-          <SectionHeading title="Status breakdown" />
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={[
-                  { name: "To Do", value: scoped.filter((t) => t.status === "todo").length },
-                  {
-                    name: "In Progress",
-                    value: scoped.filter((t) => t.status === "in_progress").length,
-                  },
-                  { name: "Done", value: done.length },
-                ]}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
-                <YAxis
-                  allowDecimals={false}
-                  tickLine={false}
-                  axisLine={false}
-                  fontSize={12}
-                  width={28}
-                />
-                <Tooltip />
-                <Bar dataKey="value" fill="var(--primary)" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+        <div className="border-t border-border pt-4">
+          <SectionHeading title="Status" />
+          <ul className="grid gap-2.5">
+            {(
+              [
+                [
+                  "To do",
+                  scoped.filter((t) => t.status === "todo").length,
+                  "bg-muted-foreground/50",
+                ],
+                [
+                  "In progress",
+                  scoped.filter((t) => t.status === "in_progress").length,
+                  "bg-p-medium",
+                ],
+                ["Done", done.length, "bg-success"],
+              ] as const
+            ).map(([label, value, dot]) => {
+              const share = Math.round((value / Math.max(1, scoped.length)) * 100);
+              return (
+                <li
+                  key={label}
+                  className="grid grid-cols-[auto_1fr_auto] items-center gap-3 text-sm"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className={cn("size-1.5 rounded-full", dot)} />
+                    {label}
+                  </span>
+                  <span className="h-1 overflow-hidden rounded-full bg-muted">
+                    <span
+                      className={cn("block h-full rounded-full", dot)}
+                      style={{ width: `${share}%` }}
+                    />
+                  </span>
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                    {value}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
           <p className="sr-only">
             Status breakdown for the selected {range}: To Do{" "}
             {scoped.filter((t) => t.status === "todo").length}, In Progress{" "}
@@ -313,7 +335,7 @@ function DashboardPage() {
           </p>
         </div>
 
-        <div className="surface-card p-5">
+        <div className="border-t border-border pt-4">
           <SectionHeading title="Up next" count={upcoming.length} />
           <ul className="divide-y">
             {upcoming.map((t) => (
@@ -327,7 +349,7 @@ function DashboardPage() {
                 </Link>
                 <span
                   className={cn(
-                    "shrink-0 text-xs text-muted-foreground",
+                    "shrink-0 font-mono text-[11px] tracking-wide text-muted-foreground uppercase",
                     isOverdue(t) && "font-semibold text-destructive",
                   )}
                 >
@@ -341,38 +363,6 @@ function DashboardPage() {
           </ul>
         </div>
       </div>
-    </div>
-  );
-}
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  hint,
-  tone = "default",
-}: {
-  icon: typeof ListTodo;
-  label: string;
-  value: number | string;
-  hint?: string;
-  tone?: "default" | "success" | "danger";
-}) {
-  return (
-    <div className="surface-card p-5">
-      <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-        <Icon
-          className={cn(
-            "size-4",
-            tone === "success" && "text-success",
-            tone === "danger" && "text-destructive",
-            tone === "default" && "text-primary",
-          )}
-        />
-        {label}
-      </div>
-      <p className="mt-2 font-display text-3xl font-extrabold tracking-tight">{value}</p>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

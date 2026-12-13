@@ -3,7 +3,7 @@
 Run: `npm test` (Vitest, node environment — no browser needed). CI runs
 lint → typecheck → tests → `npm audit --audit-level=high` → build on every push/PR.
 
-## Covered today (71 tests, 14 files)
+## Covered today (76 tests, 15 files)
 
 | File | Covers |
 |---|---|
@@ -21,6 +21,7 @@ lint → typecheck → tests → `npm audit --audit-level=high` → build on eve
 | `src/lib/sync/keys.test.ts` | key-epoch announcement/wrap round-trip, only-target-device unwrap, non-root announcements ignored (no epoch inflation), malformed wrap targets rejected |
 | `src/lib/identity/key-rotation.test.ts` | **revoked-device simulation**: epoch-0-only holder reads history but cannot decrypt epoch-1 payloads; legitimate key distribution restores access; learned keys persist across lock/unlock (encrypted epoch store); root phrase-restore derives all epochs; legacy v1 payloads still decrypt |
 | `src/lib/cloud/engine.test.ts` | cloud backup engine against an in-memory fake provider: ciphertext-only uploads (no plaintext titles), preview + conflict detection, merge vs explicit replace, cross-account replace/decode refusal, SHA-256 tamper rejection, keep-10 pruning, attachments-off flag, single-flight concurrent triggers, expired-token reconnect state; PKCE challenge vector + implicit-fragment parsing |
+| `src/lib/identity/catchphrase.test.ts` | catchphrase quick-unlock: set/unlock, wrong catchphrase, 8-char minimum, password-authorized set/remove, survives password change (separate wrapped vault), rotation invalidates old catchphrase |
 
 Notes: IndexedDB paths are exercised through the in-memory fallback (same async
 API); PBKDF2 uses WebCrypto in Node 22+ CI. The Automerge save/load merge

@@ -17,6 +17,7 @@ import {
   User,
   Wifi,
   Cloud,
+  KeyRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -49,9 +50,12 @@ import {
   getDevicePubkeyHex,
   getDeviceSigningSecret,
   getSigningSecret,
+  hasCatchphrase,
   hasRootKey,
   lock,
   npubFromPubkeyHex,
+  removeCatchphrase,
+  setCatchphrase,
 } from "@/lib/identity/identity";
 
 import { getRelays, getSyncStatus, setRelays, syncNow, type SyncStatus } from "@/lib/sync/sync";
@@ -100,17 +104,15 @@ export const Route = createFileRoute("/_authenticated/settings")({
   }),
   head: () => ({
     meta: [
-      { title: "Settings — NextOnList" },
+      { title: "Settings — Aasma" },
       {
         name: "description",
-        content:
-          "Customise your profile, appearance, time format, buckets and labels in NextOnList.",
+        content: "Customise your profile, appearance, time format, buckets and labels in Aasma.",
       },
-      { property: "og:title", content: "Settings — NextOnList" },
+      { property: "og:title", content: "Settings — Aasma" },
       {
         property: "og:description",
-        content:
-          "Customise your profile, appearance, time format, buckets and labels in NextOnList.",
+        content: "Customise your profile, appearance, time format, buckets and labels in Aasma.",
       },
     ],
   }),
@@ -208,6 +210,16 @@ function SettingsPage() {
   const [curPass, setCurPass] = useState("");
   const [newPass, setNewPass] = useState("");
   const [changingPass, setChangingPass] = useState(false);
+  const [catchSet, setCatchSet] = useState<boolean | null>(null);
+  const [catchAuth, setCatchAuth] = useState("");
+  const [catchNew, setCatchNew] = useState("");
+  const [catchBusy, setCatchBusy] = useState(false);
+
+  useEffect(() => {
+    void hasCatchphrase()
+      .then(setCatchSet)
+      .catch(() => setCatchSet(false));
+  }, []);
 
   const femaleAvatars = useMemo(() => getDynamicFemaleAvatars(avatarSeed), [avatarSeed]);
   const maleAvatars = useMemo(() => getDynamicMaleAvatars(avatarSeed), [avatarSeed]);
@@ -334,7 +346,9 @@ function SettingsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight">Settings</h1>
+        <h1 className="font-display text-[1.6rem] leading-tight font-extrabold tracking-tight">
+          Settings
+        </h1>
         <p className="text-sm text-muted-foreground">
           Manage your profile, preferences, sync devices and account security.
         </p>
@@ -344,7 +358,7 @@ function SettingsPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
         <nav
           aria-label="Settings sections"
-          className="surface-card flex gap-1 overflow-x-auto p-2 lg:sticky lg:top-6 lg:flex-col"
+          className="flex gap-1 overflow-x-auto rounded-lg border border-border bg-muted/30 p-1 lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-5.5rem)] lg:flex-col lg:overflow-y-auto"
         >
           {(
             [
@@ -361,22 +375,25 @@ function SettingsPage() {
               onClick={() => setActiveTab(item.id)}
               aria-current={activeTab === item.id ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors",
+                "flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                 activeTab === item.id
-                  ? "bg-[#eff6ff] text-[#2941e0] dark:bg-primary/15 dark:text-primary"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  ? "bg-card font-semibold text-foreground shadow-xs"
+                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
               )}
             >
-              <item.icon className="size-4 shrink-0" /> {item.label}
+              <item.icon
+                className={cn("size-4 shrink-0", activeTab === item.id && "text-primary")}
+              />{" "}
+              {item.label}
             </button>
           ))}
         </nav>
         <div className="min-w-0">
           {/* TAB 1: PROFILE & APPEARANCE */}
           {activeTab === "profile" && (
-            <div className="max-w-2xl space-y-6">
+            <div className="max-w-3xl space-y-6">
               <section className="surface-card space-y-5 p-6">
-                <h2 className="text-base font-bold flex items-center gap-2 border-b pb-3">
+                <h2 className="flex items-center gap-2 border-b pb-3 text-base font-bold">
                   <User className="size-4 text-primary" /> Avatar & Display Info
                 </h2>
 
@@ -398,7 +415,7 @@ function SettingsPage() {
                             type="button"
                             onClick={() => setAvatarCategory("female")}
                             className={cn(
-                              "rounded-md px-2.5 py-1 font-bold transition-all cursor-pointer",
+                              "rounded-md px-2.5 py-1 font-bold transition-colors duration-150 cursor-pointer",
                               avatarCategory === "female"
                                 ? "bg-card text-primary shadow-xs"
                                 : "text-muted-foreground",
@@ -410,7 +427,7 @@ function SettingsPage() {
                             type="button"
                             onClick={() => setAvatarCategory("male")}
                             className={cn(
-                              "rounded-md px-2.5 py-1 font-bold transition-all cursor-pointer",
+                              "rounded-md px-2.5 py-1 font-bold transition-colors duration-150 cursor-pointer",
                               avatarCategory === "male"
                                 ? "bg-card text-primary shadow-xs"
                                 : "text-muted-foreground",
@@ -422,7 +439,7 @@ function SettingsPage() {
                             type="button"
                             onClick={() => setAvatarCategory("abstract")}
                             className={cn(
-                              "rounded-md px-2.5 py-1 font-bold transition-all cursor-pointer flex items-center gap-1",
+                              "rounded-md px-2.5 py-1 font-bold transition-colors duration-150 cursor-pointer flex items-center gap-1",
                               avatarCategory === "abstract"
                                 ? "bg-card text-primary shadow-xs"
                                 : "text-muted-foreground",
@@ -499,7 +516,7 @@ function SettingsPage() {
               </section>
 
               <section className="surface-card space-y-5 p-6">
-                <h2 className="text-base font-bold flex items-center gap-2 border-b pb-3">
+                <h2 className="flex items-center gap-2 border-b pb-3 text-base font-bold">
                   <Globe className="size-4 text-primary" /> Timezone & Time Format
                 </h2>
 
@@ -563,12 +580,12 @@ function SettingsPage() {
 
                   <div className="grid gap-2">
                     <Label>Time Format</Label>
-                    <div className="flex gap-2 rounded-xl bg-muted p-1">
+                    <div className="flex gap-1 rounded-lg bg-muted p-1">
                       <button
                         type="button"
                         onClick={() => setTimeFormat("12h")}
                         className={cn(
-                          "flex-1 rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer",
+                          "flex-1 rounded-lg py-1.5 text-xs font-bold transition-colors duration-150 cursor-pointer",
                           timeFormat === "12h"
                             ? "bg-card shadow-sm text-foreground"
                             : "text-muted-foreground",
@@ -580,7 +597,7 @@ function SettingsPage() {
                         type="button"
                         onClick={() => setTimeFormat("24h")}
                         className={cn(
-                          "flex-1 rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer",
+                          "flex-1 rounded-lg py-1.5 text-xs font-bold transition-colors duration-150 cursor-pointer",
                           timeFormat === "24h"
                             ? "bg-card shadow-sm text-foreground"
                             : "text-muted-foreground",
@@ -609,7 +626,7 @@ function SettingsPage() {
               <section className="surface-card p-6 space-y-4">
                 <div className="flex items-center justify-between border-b pb-3">
                   <div>
-                    <h2 className="text-base font-bold flex items-center gap-2">
+                    <h2 className="flex items-center gap-2 border-b pb-3 text-base font-bold">
                       <Palette className="size-4 text-primary" /> Project Buckets
                     </h2>
                     <p className="text-xs text-muted-foreground">
@@ -629,7 +646,7 @@ function SettingsPage() {
                   {buckets.map((b) => (
                     <div
                       key={b.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3"
+                      className="flex items-center justify-between gap-3 rounded-lg border bg-muted/20 p-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="text-xl leading-none">{b.icon || "📁"}</span>
@@ -673,7 +690,7 @@ function SettingsPage() {
 
               <section className="surface-card p-6 space-y-4">
                 <div>
-                  <h2 className="text-base font-bold flex items-center gap-2">
+                  <h2 className="flex items-center gap-2 border-b pb-3 text-base font-bold">
                     <Tag className="size-4 text-primary" /> Color Labels
                   </h2>
                   <p className="text-xs text-muted-foreground">
@@ -750,9 +767,9 @@ function SettingsPage() {
 
           {/* TAB 3: PREFERENCES & ACCOUNT */}
           {activeTab === "preferences" && (
-            <div className="max-w-xl space-y-6">
+            <div className="max-w-3xl space-y-6">
               <section className="surface-card space-y-5 p-6">
-                <h2 className="text-base font-bold flex items-center gap-2 border-b pb-3">
+                <h2 className="flex items-center gap-2 border-b pb-3 text-base font-bold">
                   <Clock className="size-4 text-primary" /> Task & Calendar Preferences
                 </h2>
 
@@ -799,7 +816,7 @@ function SettingsPage() {
 
           {/* SECURITY & DATA: session, password, erasure */}
           {activeTab === "security" && (
-            <div className="max-w-xl space-y-6">
+            <div className="max-w-3xl space-y-6">
               <section className="surface-card space-y-4 p-6">
                 <h2 className="flex items-center gap-2 border-b pb-3 text-base font-bold">
                   <LogOut className="size-4 text-primary" /> Account session
@@ -841,9 +858,8 @@ function SettingsPage() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    variant="outline"
                     className="cursor-pointer"
-                    disabled={changingPass}
+                    disabled={changingPass || !curPass || newPass.length < 12}
                     onClick={async () => {
                       if (newPass.length < 12)
                         return toast.error("New password must be at least 12 characters");
@@ -882,9 +898,104 @@ function SettingsPage() {
                 </p>
               </section>
 
-              <section className="surface-card space-y-3 border-destructive/40 p-6">
-                <h2 className="text-base font-bold text-destructive">
-                  Delete local account &amp; data
+              <section className="surface-card space-y-4 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                  <h2 className="flex items-center gap-2 border-b pb-3 text-base font-bold">
+                    <KeyRound className="size-4 text-primary" /> Quick-unlock catchphrase
+                  </h2>
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                      catchSet ? "bg-success/10 text-success" : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {catchSet === null ? "…" : catchSet ? "Set on this device" : "Not set"}
+                  </span>
+                </div>
+                <p className="max-w-prose text-sm leading-6 text-muted-foreground">
+                  A passphrase of at least 8 characters that unlocks this device instead of your
+                  password. It cannot restore your account on a new device — only the 24-word
+                  recovery phrase can. Changing your password does not affect it.
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-2">
+                    <Label htmlFor="catch-auth">Current password</Label>
+                    <Input
+                      id="catch-auth"
+                      type="password"
+                      autoComplete="current-password"
+                      value={catchAuth}
+                      onChange={(e) => setCatchAuth(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="catch-new">New catchphrase (8+ characters)</Label>
+                    <Input
+                      id="catch-new"
+                      type="password"
+                      autoComplete="off"
+                      value={catchNew}
+                      onChange={(e) => setCatchNew(e.target.value)}
+                      placeholder="A memorable passphrase"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    className="cursor-pointer"
+                    disabled={catchBusy || !catchAuth || catchNew.length < 8}
+                    onClick={async () => {
+                      setCatchBusy(true);
+                      try {
+                        await setCatchphrase(catchNew, catchAuth);
+                        setCatchSet(true);
+                        setCatchAuth("");
+                        setCatchNew("");
+                        toast.success(
+                          "Catchphrase saved — use “Use catchphrase” on the sign-in screen next time.",
+                        );
+                      } catch (err) {
+                        toast.error(
+                          err instanceof Error ? err.message : "Could not save catchphrase",
+                        );
+                      } finally {
+                        setCatchBusy(false);
+                      }
+                    }}
+                  >
+                    {catchSet ? "Change catchphrase" : "Set catchphrase"}
+                  </Button>
+                  {catchSet && (
+                    <Button
+                      variant="outline"
+                      className="cursor-pointer text-destructive hover:bg-destructive/10"
+                      disabled={catchBusy || !catchAuth}
+                      onClick={async () => {
+                        setCatchBusy(true);
+                        try {
+                          await removeCatchphrase(catchAuth);
+                          setCatchSet(false);
+                          setCatchAuth("");
+                          setCatchNew("");
+                          toast.success("Catchphrase removed from this device.");
+                        } catch (err) {
+                          toast.error(
+                            err instanceof Error ? err.message : "Could not remove catchphrase",
+                          );
+                        } finally {
+                          setCatchBusy(false);
+                        }
+                      }}
+                    >
+                      Remove catchphrase
+                    </Button>
+                  )}
+                </div>
+              </section>
+
+              <section className="surface-card space-y-4 border-destructive/40 p-6">
+                <h2 className="flex items-center gap-2 border-b border-destructive/20 pb-3 text-base font-bold text-destructive">
+                  <Trash2 className="size-4" /> Delete local account &amp; data
                 </h2>
                 <p className="text-sm leading-6 text-muted-foreground">
                   Permanently erases everything stored in this browser. Relay copies become
@@ -1163,31 +1274,31 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
 
   const statePill =
     status?.state === "synchronized"
-      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+      ? "bg-success/10 text-success"
       : status?.state === "published-partial"
-        ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+        ? "bg-p-high/10 text-p-high"
         : status?.state === "offline" || status?.state === "sync-error"
-          ? "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+          ? "bg-destructive/10 text-destructive"
           : status?.state === "local-only"
             ? "bg-muted text-muted-foreground"
-            : "bg-[#eff6ff] text-[#2941e0] dark:bg-primary/15 dark:text-primary";
+            : "bg-primary/10 text-primary";
   const stateDot =
     status?.state === "synchronized"
-      ? "bg-emerald-500"
+      ? "bg-success"
       : status?.state === "published-partial"
-        ? "bg-amber-500"
+        ? "bg-p-high"
         : status?.state === "offline" || status?.state === "sync-error"
-          ? "bg-red-500"
+          ? "bg-destructive"
           : status?.state === "local-only"
             ? "bg-muted-foreground"
-            : "animate-pulse bg-[#2941e0]";
+            : "animate-pulse bg-primary";
 
   return (
     <div className="space-y-6">
       <section className="surface-card space-y-4 p-6" aria-label="Sync status">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold">Sync status</h2>
+            <h2 className="border-b pb-3 text-base font-bold">Sync status</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
               This device is authorized
               {userId ? <span className="font-mono text-xs"> · {userId.slice(0, 12)}…</span> : null}
@@ -1201,7 +1312,7 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
           </span>
         </div>
         <div className="grid gap-3 text-sm sm:grid-cols-3">
-          <div className="rounded-xl bg-muted/50 px-3 py-2.5">
+          <div className="rounded-lg bg-muted/50 px-3 py-2.5">
             <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
               Last published
             </p>
@@ -1209,7 +1320,7 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
               {status?.lastOkAt ? new Date(status.lastOkAt).toLocaleString() : "Not yet"}
             </p>
           </div>
-          <div className="rounded-xl bg-muted/50 px-3 py-2.5">
+          <div className="rounded-lg bg-muted/50 px-3 py-2.5">
             <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
               Relays last checked
             </p>
@@ -1217,7 +1328,7 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
               {status?.lastCheckedAt ? new Date(status.lastCheckedAt).toLocaleString() : "Not yet"}
             </p>
           </div>
-          <div className="rounded-xl bg-muted/50 px-3 py-2.5">
+          <div className="rounded-lg bg-muted/50 px-3 py-2.5">
             <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
               Relays
             </p>
@@ -1272,7 +1383,7 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
 
       <section className="surface-card space-y-4 p-6" aria-label="Add a device">
         <div>
-          <h2 className="text-base font-bold">Add a device</h2>
+          <h2 className="border-b pb-3 text-base font-bold">Add a device</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Pair a phone or another browser — your root key never leaves this device.
           </p>
@@ -1385,7 +1496,7 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
       </section>
 
       <section className="surface-card space-y-4 p-6" aria-label="Connected devices">
-        <h2 className="text-base font-bold">Connected devices</h2>
+        <h2 className="border-b pb-3 text-base font-bold">Connected devices</h2>
         {devices.length === 0 && (
           <p className="text-xs text-muted-foreground">
             No device certificates published yet — this device will publish one on next sync.
@@ -1439,7 +1550,7 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
 
       <section className="surface-card space-y-4 p-6" aria-label="Sync relays">
         <div>
-          <h2 className="text-base font-bold">Sync relays</h2>
+          <h2 className="border-b pb-3 text-base font-bold">Sync relays</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Encrypted sync goes to these relays. Clear the list and save for local-only — nothing is
             published.
@@ -1475,7 +1586,7 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
 
       <section className="surface-card space-y-4 p-6" aria-label="Backup">
         <div>
-          <h2 className="text-base font-bold">Backup</h2>
+          <h2 className="border-b pb-3 text-base font-bold">Backup</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             An encrypted export of everything. Importing merges — it never overwrites.
           </p>
@@ -1525,7 +1636,7 @@ function SyncDevicesSection({ userId }: { userId?: string }) {
         <p className="text-xs text-muted-foreground">
           Backups are encrypted with your account key — importing still needs your unlocked account.
         </p>
-        <div className="rounded-xl bg-muted/50 p-3">
+        <div className="rounded-lg bg-muted/50 p-3">
           <p className="text-xs font-semibold">Migrating from the old Supabase version?</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
             Import a legacy export (see docs/MIGRATION.md) — it merges by id and never overwrites.

@@ -1,6 +1,6 @@
 # Security Policy
 
-NextOnList is a local-first application: accounts and data live in your browser
+Aasma is a local-first application: accounts and data live in your browser
 (IndexedDB), encrypted under a key derived from your recovery phrase/password.
 There is no application-owned server to breach — but flaws in the client code
 can still expose data on devices running it, so reports are taken seriously.
@@ -8,7 +8,7 @@ can still expose data on devices running it, so reports are taken seriously.
 ## Reporting a vulnerability
 
 Please report privately via GitHub Security Advisories:
-https://github.com/abhijeetbafna/nextonlist/security/advisories/new
+https://github.com/abhijeetbafna/aasma/security/advisories/new
 
 Do not open a public issue for security vulnerabilities. Include:
 
@@ -24,7 +24,7 @@ appreciated, but there is no bug-bounty program.
 
 - Threat model, cryptographic design, device/revocation model, and known
   limitations: [`docs/SECURITY.md`](docs/SECURITY.md)
-- Public summary without account: https://nextonlist.com/security (when deployed)
+- Public summary without account: https://Aasma.com/security (when deployed)
 - Independent implementation audit: [`docs/IMPLEMENTATION_AUDIT.md`](docs/IMPLEMENTATION_AUDIT.md)
 
 Please do not test against public Nostr relays with crafted high-volume events

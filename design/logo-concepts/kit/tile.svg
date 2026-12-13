@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Aasma app icon</title>
+  <defs>
+    <linearGradient id="aasma-sky" x1="4" y1="0" x2="60" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#0891b2"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#aasma-sky)"/>
+  <g transform="translate(1.05 2.26) scale(0.2418)">
+    <path d="M32 201V99a68 68 0 0 1 136 0v102" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="butt"/>
+    <path d="M72 201V123a28 28 0 0 1 56 0v78" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="butt"/>
+  </g>
+</svg>

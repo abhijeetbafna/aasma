@@ -40,7 +40,7 @@ await page.locator("#agree-terms").check();
 await page.getByRole("button", { name: "Create account" }).click();
 await page.locator("p.select-all").waitFor({ timeout: 30_000 });
 await page.getByRole("checkbox").check();
-await page.getByRole("button", { name: /Continue to NextOnList/ }).click();
+await page.getByRole("button", { name: /Continue to Aasma/ }).click();
 await page.waitForURL(/dashboard/, { timeout: 30_000 });
 await page.getByRole("link", { name: /Tasks/ }).first().click();
 await page.waitForTimeout(1200);

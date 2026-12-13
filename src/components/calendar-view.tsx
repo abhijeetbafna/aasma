@@ -63,25 +63,49 @@ export function CalendarView({ tasks }: { tasks: Task[] }) {
       : cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
   return (
-    <div className="surface-card p-4">
-      <header className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => step(-1)} aria-label="Previous">
+    <section className="border-y border-border py-4">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            onClick={() => step(-1)}
+            aria-label="Previous"
+          >
             <ChevronLeft className="size-4" />
           </Button>
-          <h2 className="truncate text-lg font-bold">{title}</h2>
-          <Button variant="ghost" size="icon" onClick={() => step(1)} aria-label="Next">
+          <h2 className="min-w-0 truncate px-1 font-display text-lg font-bold tracking-tight">
+            {title}
+          </h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            onClick={() => step(1)}
+            aria-label="Next"
+          >
             <ChevronRight className="size-4" />
           </Button>
+          <Button
+            variant="ghost"
+            className="ml-1 h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
+            onClick={() => setCursor(startOfDay(new Date()))}
+          >
+            Today
+          </Button>
         </div>
-        <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
+        <div className="flex shrink-0 items-baseline gap-4 text-xs">
           {(["month", "week", "day"] as Mode[]).map((m) => (
             <button
               key={m}
               onClick={() => setMode(m)}
+              aria-pressed={mode === m}
               className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold capitalize transition-colors",
-                mode === m ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
+                "cursor-pointer pb-0.5 font-medium capitalize transition-colors duration-150",
+                mode === m
+                  ? "text-foreground underline decoration-primary decoration-2 underline-offset-4"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {m}
@@ -91,35 +115,51 @@ export function CalendarView({ tasks }: { tasks: Task[] }) {
       </header>
 
       {mode !== "day" && (
-        <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+        <div className="mb-2 grid grid-cols-7 text-center font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
             <span key={d}>{d}</span>
           ))}
         </div>
       )}
 
-      <div className={cn("grid gap-1", mode === "day" ? "grid-cols-1" : "grid-cols-7")}>
+      <div
+        className={cn(
+          "grid gap-px overflow-hidden border border-border bg-border",
+          mode === "day" ? "grid-cols-1" : "grid-cols-7",
+        )}
+      >
         {days.map((day) => {
           const dayTasks = tasks.filter((t) => occursOn(t, day));
           const outside = mode === "month" && day.getMonth() !== cursor.getMonth();
+          const today = sameDay(day, new Date());
           return (
             <div
               key={day.toISOString()}
               className={cn(
-                "min-h-24 rounded-xl border p-1.5",
-                outside && "opacity-40",
-                sameDay(day, new Date()) && "border-primary bg-primary/5",
+                "min-h-24 bg-card p-1.5",
+                outside && "opacity-45",
+                today && "bg-primary/5",
                 mode === "day" && "min-h-72",
               )}
             >
-              <div className="mb-1 text-xs font-bold text-muted-foreground">{day.getDate()}</div>
+              <div className="mb-1 flex items-center justify-between">
+                <span
+                  className={cn(
+                    "font-mono text-[11px] tabular-nums",
+                    today ? "font-bold text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  {day.getDate()}
+                </span>
+                {today && <span className="size-1.5 rounded-full bg-primary" />}
+              </div>
               <ul className="space-y-1">
                 {dayTasks.slice(0, mode === "month" ? 3 : 20).map((t) => (
                   <li key={t.id}>
                     <Link
                       to="/tasks/$taskId"
                       params={{ taskId: t.id }}
-                      className="flex items-center gap-1 rounded-md bg-muted px-1.5 py-1 text-[11px] font-medium hover:bg-accent"
+                      className="flex items-center gap-1 rounded-sm bg-muted px-1.5 py-1 text-[11px] font-medium transition-colors duration-150 hover:bg-accent"
                     >
                       <PriorityDot priority={t.priority} className="size-1.5" />
                       <span
@@ -140,6 +180,6 @@ export function CalendarView({ tasks }: { tasks: Task[] }) {
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

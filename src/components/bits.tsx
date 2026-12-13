@@ -49,10 +49,10 @@ export function SectionHeading({
   tone?: "default" | "danger" | "warn";
 }) {
   return (
-    <div className="mb-2 flex items-center gap-2">
+    <div className="mb-3 flex items-center gap-3">
       <h2
         className={cn(
-          "text-xs font-bold uppercase tracking-wider",
+          "text-[11px] font-semibold uppercase tracking-[0.16em]",
           tone === "danger" && "text-destructive",
           tone === "warn" && "text-p-high",
           tone === "default" && "text-muted-foreground",
@@ -61,42 +61,47 @@ export function SectionHeading({
         {title}
       </h2>
       {count !== undefined && (
-        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">
-          {count}
-        </span>
+        <span className="font-mono text-[11px] text-muted-foreground/60">({count})</span>
       )}
+      <span className="h-px flex-1 bg-border" aria-hidden />
     </div>
   );
 }
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="surface-card flex flex-col items-center justify-center gap-1 px-6 py-14 text-center">
-      <p className="font-semibold">{title}</p>
-      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+    <div className="flex flex-col items-center justify-center gap-1.5 border-y border-dashed px-6 py-16 text-center">
+      <p className="font-display text-base font-bold tracking-tight">{title}</p>
+      {hint && <p className="max-w-sm text-sm leading-6 text-muted-foreground">{hint}</p>}
     </div>
   );
 }
 
-export function NextOnListLogo({ className = "size-5" }: { className?: string }) {
+/*
+ * Aasma mark: an arch inside an arch — one goal holding the steps below it.
+ * Monochrome so it sits on any tile; the solid version with the brand gradient
+ * lives in public/favicon.svg and design/logo-concepts/kit/.
+ */
+export function AasmaLogo({ className = "size-5" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect width="18" height="18" x="3" y="3" rx="4" strokeWidth="2" />
-      <path d="m8 11.5 2.5 2.5 5-5" strokeWidth="2.25" />
-      <line x1="8" y1="17" x2="16" y2="17" strokeWidth="2" strokeOpacity="0.75" />
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M4.52 22V10.79a7.47 7.47 0 0 1 14.94 0V22"
+        stroke="currentColor"
+        strokeWidth="2.64"
+        strokeLinecap="butt"
+      />
+      <path
+        d="M8.92 22V13.43a3.08 3.08 0 0 1 6.16 0V22"
+        stroke="currentColor"
+        strokeWidth="1.98"
+        strokeLinecap="butt"
+      />
     </svg>
   );
 }
 
-export const TaskNestLogo = NextOnListLogo;
+export const TaskNestLogo = AasmaLogo;
 
 export function GoogleLogo({ className = "size-4" }: { className?: string }) {
   return (

@@ -49,7 +49,7 @@ describe("recovery phrase + derivation (documented test vectors)", () => {
   it("produces schnorr-signable keys (Nostr identity)", () => {
     const seed = seedFromPhrase(ZERO_128_PHRASE);
     const priv = signingPrivFromSeed(seed);
-    const msg = new TextEncoder().encode("nextonlist");
+    const msg = new TextEncoder().encode("Aasma");
     expect(schnorr.verify(schnorr.sign(msg, priv), msg, schnorr.getPublicKey(priv))).toBe(true);
   });
 

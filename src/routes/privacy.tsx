@@ -4,11 +4,11 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — NextOnList" },
+      { title: "Privacy Policy — Aasma" },
       {
         name: "description",
         content:
-          "How NextOnList handles your information: local-first storage, encrypted sync, no tracking, no sale of personal information.",
+          "How Aasma handles your information: local-first storage, encrypted sync, no tracking, no sale of personal information.",
       },
     ],
   }),
@@ -19,20 +19,20 @@ function PrivacyPage() {
   return (
     <LegalLayout title="Privacy Policy" updated="December 11, 2026">
       <p>
-        NextOnList is an open-source, <strong>local-first</strong> task application operated by the
-        NextOnList contributors ("we", "us"). This policy explains what information exists, where it
-        is stored, what (if anything) leaves your device, and the rights you have. It is written to
-        cover major privacy regimes including the EU/UK GDPR, California CCPA/CPRA and similar US
-        state laws, PIPEDA/Quebec Law 25, Brazil's LGPD, India's DPDPA, and comparable laws
-        elsewhere. This page is general information about our practices, not legal advice.
+        Aasma is an open-source, <strong>local-first</strong> task application operated by the Aasma
+        contributors ("we", "us"). This policy explains what information exists, where it is stored,
+        what (if anything) leaves your device, and the rights you have. It is written to cover major
+        privacy regimes including the EU/UK GDPR, California CCPA/CPRA and similar US state laws,
+        PIPEDA/Quebec Law 25, Brazil's LGPD, India's DPDPA, and comparable laws elsewhere. This page
+        is general information about our practices, not legal advice.
       </p>
 
       <h2>1. The short version</h2>
       <ul>
         <li>
-          <strong>There is no NextOnList account server and no NextOnList database.</strong> Your
-          account is a cryptographic keypair generated on your device. Your tasks, habits, profile,
-          and attachments are stored in your browser's IndexedDB.
+          <strong>There is no Aasma account server and no Aasma database.</strong> Your account is a
+          cryptographic keypair generated on your device. Your tasks, habits, profile, and
+          attachments are stored in your browser's IndexedDB.
         </li>
         <li>
           We do not run analytics, advertising trackers, session replay, or marketing pixels. Ever.
@@ -228,9 +228,9 @@ function PrivacyPage() {
 
       <h2>10. Children's privacy</h2>
       <p>
-        NextOnList is a general productivity tool and is not directed at children. Do not use it if
-        you are under 13 (US COPPA) — or under 16 where that age applies under EU/UK rules — unless
-        a parent/guardian consents and supervises. We do not knowingly collect children's personal
+        Aasma is a general productivity tool and is not directed at children. Do not use it if you
+        are under 13 (US COPPA) — or under 16 where that age applies under EU/UK rules — unless a
+        parent/guardian consents and supervises. We do not knowingly collect children's personal
         data; because accounts are created locally without contacting us, we have no way to receive
         such data, and parents/guardians can delete local data at any time using §8.
       </p>
@@ -244,7 +244,7 @@ function PrivacyPage() {
         <a href="/security">Security page</a>. We will post material changes to this policy on this
         page with a new "Last updated" date before they take effect. Privacy questions and rights
         requests beyond the self-service controls above: open an issue or private security advisory
-        on our GitHub repository (github.com/abhijeetbafna/nextonlist) — please do not post personal
+        on our GitHub repository (github.com/abhijeetbafna/aasma) — please do not post personal
         data in public issues.
       </p>
     </LegalLayout>

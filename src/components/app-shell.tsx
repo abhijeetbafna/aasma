@@ -43,7 +43,7 @@ import {
   useProfile,
   useSession,
 } from "@/lib/api";
-import { NextOnListLogo } from "@/components/bits";
+import { AasmaLogo } from "@/components/bits";
 import { MiniFooter } from "@/components/site-footer";
 import { QuickAdd } from "@/components/quick-add";
 
@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sidebar = (
     <div
       className={cn(
-        "flex h-full shrink-0 flex-col gap-6 border-r bg-sidebar overflow-x-hidden transition-all duration-300",
+        "flex h-full shrink-0 flex-col gap-6 overflow-x-hidden border-r bg-sidebar transition-colors duration-150",
         collapsed ? "w-16 p-2 items-center" : "w-64 p-4",
       )}
     >
@@ -130,11 +130,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <Link to="/dashboard" className="flex items-center gap-2.5 group">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm group-hover:scale-105 transition-transform">
-            <NextOnListLogo className="size-5" />
+            <AasmaLogo className="size-5" />
           </span>
           {!collapsed && (
-            <span className="font-display text-lg font-extrabold tracking-tight truncate">
-              NextOnList
+            <span className="truncate font-display text-lg font-extrabold tracking-tight">
+              Aasma<span className="text-primary">.</span>
             </span>
           )}
         </Link>
@@ -150,8 +150,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Button
         className={cn(
-          "w-full justify-start gap-2 cursor-pointer transition-all",
-          collapsed && "w-9 px-0 justify-center size-9 rounded-xl",
+          "w-full justify-start gap-2 cursor-pointer",
+          collapsed && "size-9 w-9 justify-center px-0",
         )}
         onClick={() => setQuickOpen(true)}
         title={collapsed ? "New task" : undefined}
@@ -170,10 +170,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setMobileOpen(false)}
               title={collapsed ? item.label : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors w-full",
-                collapsed && "justify-center px-0 py-2.5 w-10 mx-auto",
+                // Same weight active or not: bolding on selection reflows the label.
+                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
+                collapsed && "mx-auto w-10 justify-center px-0 py-2.5",
                 active
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-bold shadow-2xs"
+                  ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
                   : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
               )}
             >
@@ -217,7 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setMobileOpen(false)}
               title={collapsed ? b.name : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
+                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-sidebar-accent/60 hover:text-foreground",
                 collapsed && "justify-center px-0 py-2",
               )}
             >
@@ -245,19 +246,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b bg-background/80 px-4 py-3 backdrop-blur sm:flex sm:justify-between">
-          <div className="flex min-w-0 items-center gap-2">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur-md lg:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="shrink-0 md:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
-              <Menu className="size-5" />
+              <Menu className="size-[18px]" />
             </Button>
             <form
-              className="relative min-w-0 flex-1 sm:w-80 sm:flex-none"
+              className="relative min-w-0 flex-1 sm:max-w-xs"
               onSubmit={(e) => {
                 e.preventDefault();
                 navigate({ to: "/tasks", search: { q: search || undefined } });
@@ -274,7 +275,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </form>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
               variant="ghost"
               size="icon"
@@ -284,9 +285,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             >
               {theme === "dark" ? (
-                <Sun className="size-5 text-amber-400" />
+                <Sun className="size-[18px] text-amber-400" />
               ) : (
-                <Moon className="size-5 text-muted-foreground" />
+                <Moon className="size-[18px] text-muted-foreground" />
               )}
             </Button>
 
@@ -297,7 +298,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="Quick add"
               className="cursor-pointer"
             >
-              <Plus className="size-5" />
+              <Plus className="size-[18px]" />
             </Button>
 
             <Popover onOpenChange={(o) => o && unread > 0 && markRead.mutate()}>
@@ -308,7 +309,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className="relative cursor-pointer"
                   aria-label="Notifications"
                 >
-                  <Bell className="size-5" />
+                  <Bell className="size-[18px]" />
                   {unread > 0 && (
                     <span className="absolute right-1.5 top-1.5 grid size-4 place-items-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
                       {unread}
@@ -336,7 +337,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="ml-1 cursor-pointer" aria-label="Account">
+                <button
+                  className="ml-0.5 cursor-pointer rounded-full transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  aria-label="Account"
+                >
                   <Avatar className="size-9">
                     {profile?.avatar_url ? (
                       <AvatarImage src={profile.avatar_url} alt={profile?.display_name || "User"} />
@@ -372,7 +376,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:px-6">{children}</main>
         <MiniFooter />
       </div>
 

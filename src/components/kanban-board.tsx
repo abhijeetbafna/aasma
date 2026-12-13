@@ -8,23 +8,11 @@ import { useTaskMutations } from "@/lib/api";
 import type { Status, Task } from "@/lib/types";
 import { formatRange, isOverdue } from "@/lib/task-utils";
 
-const COLUMNS: { id: Status; title: string; badgeClass: string }[] = [
-  { id: "todo", title: "To Do", badgeClass: "bg-slate-500/10 text-slate-600 dark:text-slate-400" },
-  {
-    id: "in_progress",
-    title: "In Progress",
-    badgeClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  },
-  {
-    id: "on_hold",
-    title: "On Hold",
-    badgeClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  },
-  {
-    id: "done",
-    title: "Done",
-    badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  },
+const COLUMNS: { id: Status; title: string; dotClass: string }[] = [
+  { id: "todo", title: "To do", dotClass: "bg-muted-foreground/50" },
+  { id: "in_progress", title: "In progress", dotClass: "bg-p-medium" },
+  { id: "on_hold", title: "On hold", dotClass: "bg-p-high" },
+  { id: "done", title: "Done", dotClass: "bg-success" },
 ];
 
 export function KanbanBoard({
@@ -66,25 +54,16 @@ export function KanbanBoard({
                 });
             }}
             className={cn(
-              "rounded-2xl border bg-muted/40 p-3 transition-colors",
-              dragOver === col.id && "border-primary bg-primary/5",
+              "flex flex-col border-t-2 border-border pt-3 transition-colors duration-150",
+              dragOver === col.id && "border-primary",
             )}
           >
-            <header className="mb-3 flex items-center justify-between px-1">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold">{col.title}</h3>
-                <span
-                  className={cn(
-                    "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-                    col.badgeClass,
-                  )}
-                >
-                  {col.title}
-                </span>
-              </div>
-              <span className="rounded-full bg-background px-2 py-0.5 text-xs font-semibold text-muted-foreground">
-                {items.length}
-              </span>
+            <header className="mb-3 flex items-baseline justify-between gap-2">
+              <h3 className="flex items-baseline gap-2 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                <span className={cn("size-1.5 rounded-full", col.dotClass)} />
+                {col.title}
+              </h3>
+              <span className="font-mono text-[11px] text-muted-foreground">{items.length}</span>
             </header>
             <ul className="space-y-2">
               {items.map((task) => {
@@ -94,7 +73,7 @@ export function KanbanBoard({
                     key={task.id}
                     draggable
                     onDragStart={(e) => e.dataTransfer.setData("text/plain", task.id)}
-                    className="surface-card cursor-grab p-3 active:cursor-grabbing transition-shadow hover:shadow-md space-y-2.5"
+                    className="group cursor-grab space-y-2.5 rounded-lg border bg-card p-3 transition-colors duration-150 hover:border-foreground/20 active:cursor-grabbing"
                   >
                     <div className="flex items-center gap-2">
                       <PriorityDot priority={task.priority} />
@@ -135,7 +114,7 @@ export function KanbanBoard({
                         <button
                           type="button"
                           aria-label={`Start ${task.title}`}
-                          className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold hover:bg-muted cursor-pointer"
+                          className="inline-flex cursor-pointer items-center gap-1 px-1.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                           onClick={() =>
                             update.mutate({
                               id: task.id,
@@ -151,7 +130,7 @@ export function KanbanBoard({
                         <button
                           type="button"
                           aria-label={`Put ${task.title} on hold`}
-                          className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold hover:bg-muted cursor-pointer"
+                          className="inline-flex cursor-pointer items-center gap-1 px-1.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                           onClick={() =>
                             update.mutate({ id: task.id, status: "on_hold", completed_at: null })
                           }
@@ -163,7 +142,7 @@ export function KanbanBoard({
                         <button
                           type="button"
                           aria-label={`Complete ${task.title}`}
-                          className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold hover:bg-muted cursor-pointer"
+                          className="inline-flex cursor-pointer items-center gap-1 px-1.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                           onClick={() =>
                             update.mutate({
                               id: task.id,
@@ -179,7 +158,7 @@ export function KanbanBoard({
                         <button
                           type="button"
                           aria-label={`Move ${task.title} back to To Do`}
-                          className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold hover:bg-muted cursor-pointer"
+                          className="inline-flex cursor-pointer items-center gap-1 px-1.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                           onClick={() =>
                             update.mutate({ id: task.id, status: "todo", completed_at: null })
                           }
@@ -191,7 +170,7 @@ export function KanbanBoard({
 
                     {/* NESTED SUB-TASKS INSIDE PARENT CARD */}
                     {showSubtasks && kids.length > 0 && (
-                      <div className="mt-3 rounded-xl border bg-muted/30 p-2.5 space-y-1.5">
+                      <div className="mt-3 space-y-1.5 rounded-md border bg-muted/20 p-2.5">
                         <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                           <span>Sub-tasks</span>
                           <span>
@@ -202,7 +181,7 @@ export function KanbanBoard({
                           {kids.map((kid) => (
                             <li
                               key={kid.id}
-                              className="flex items-center gap-2 rounded-lg bg-card p-1.5 text-xs border shadow-2xs"
+                              className="flex items-center gap-2 border-b py-1.5 text-xs last:border-b-0"
                             >
                               <Checkbox
                                 aria-label={`${kid.status === "done" ? "Reopen" : "Complete"} sub-task ${kid.title}`}
@@ -238,7 +217,7 @@ export function KanbanBoard({
                 );
               })}
               {!items.length && (
-                <li className="rounded-xl border border-dashed py-6 text-center text-xs text-muted-foreground">
+                <li className="border border-dashed py-8 text-center text-[11px] tracking-wide text-muted-foreground uppercase">
                   Drop tasks here
                 </li>
               )}

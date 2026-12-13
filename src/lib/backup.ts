@@ -103,7 +103,7 @@ export async function createBackupV2(input: {
 
 async function decryptBackup(file: AnyBackupFile): Promise<AnyPlaintext> {
   if (file.format !== BACKUP_FORMAT && file.format !== BACKUP_FORMAT_V2) {
-    throw new Error("That file isn't a NextOnList backup.");
+    throw new Error("That file isn't a Aasma backup.");
   }
   if (typeof file.payload !== "string" || file.payload.length > MAX_BACKUP_BYTES) {
     throw new Error("Backup file is invalid or too large.");

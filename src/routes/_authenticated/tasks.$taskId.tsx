@@ -12,9 +12,9 @@ import { TaskRow } from "@/components/task-list";
 export const Route = createFileRoute("/_authenticated/tasks/$taskId")({
   head: () => ({
     meta: [
-      { title: "Task details — NextOnList" },
+      { title: "Task details — Aasma" },
       { name: "description", content: "Inspect a task, its sub-tasks, timeline and attachments." },
-      { property: "og:title", content: "Task details — NextOnList" },
+      { property: "og:title", content: "Task details — Aasma" },
       {
         property: "og:description",
         content: "Inspect a task, its sub-tasks, timeline and attachments.",
@@ -37,7 +37,7 @@ function TaskDetail() {
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (!task)
     return (
-      <div className="surface-card p-8 text-center">
+      <div className="border-y border-dashed px-6 py-16 text-center">
         <p className="font-semibold">This task no longer exists.</p>
         <Link to="/tasks" className="mt-2 inline-block text-sm font-semibold text-primary">
           Back to tasks
@@ -58,7 +58,7 @@ function TaskDetail() {
         <ArrowLeft className="size-4" /> All tasks
       </Link>
 
-      <div className="surface-card p-6">
+      <div className="border-b pb-6">
         {parent && (
           <Link
             to="/tasks/$taskId"
@@ -69,7 +69,7 @@ function TaskDetail() {
           </Link>
         )}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-          <h1 className="min-w-0 font-display text-2xl font-extrabold tracking-tight">
+          <h1 className="min-w-0 font-display text-[1.7rem] leading-tight font-extrabold tracking-tight">
             {task.title}
           </h1>
           <div className="flex flex-wrap shrink-0 items-center gap-2">
@@ -78,7 +78,7 @@ function TaskDetail() {
               (task.status === "in_progress" ? (
                 <Button
                   variant="outline"
-                  className="gap-1.5 text-amber-600 border-amber-500/30 hover:bg-amber-500/10 cursor-pointer"
+                  className="h-8 gap-1.5 border-transparent px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
                   onClick={() =>
                     update.mutate({ id: task.id, status: "on_hold", completed_at: null })
                   }
@@ -88,7 +88,7 @@ function TaskDetail() {
               ) : (
                 <Button
                   variant="outline"
-                  className="gap-1.5 text-blue-600 border-blue-500/30 hover:bg-blue-500/10 cursor-pointer"
+                  className="h-8 gap-1.5 border-transparent px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
                   onClick={() =>
                     update.mutate({ id: task.id, status: "in_progress", completed_at: null })
                   }
@@ -102,7 +102,7 @@ function TaskDetail() {
             {task.status === "done" ? (
               <Button
                 variant="outline"
-                className="gap-1.5 text-muted-foreground border-muted cursor-pointer"
+                className="h-8 gap-1.5 border-transparent px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
                 onClick={() => update.mutate({ id: task.id, status: "todo", completed_at: null })}
               >
                 <RotateCcw className="size-4" /> Reopen
@@ -110,7 +110,7 @@ function TaskDetail() {
             ) : (
               <Button
                 variant="outline"
-                className="gap-1.5 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10 cursor-pointer"
+                className="h-8 gap-1.5 border-transparent px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
                 onClick={() =>
                   update.mutate({
                     id: task.id,
@@ -134,7 +134,7 @@ function TaskDetail() {
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <PriorityPill priority={task.priority} />
-          <span className="text-sm text-muted-foreground">
+          <span className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
             {formatRange(task.start_datetime, task.end_datetime)}
           </span>
           {(task.labels ?? []).map((l) => (
@@ -142,32 +142,36 @@ function TaskDetail() {
           ))}
         </div>
 
-        {task.description && <p className="mt-4 whitespace-pre-wrap text-sm">{task.description}</p>}
+        {task.description && (
+          <p className="mt-4 max-w-prose whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+            {task.description}
+          </p>
+        )}
 
         {kids.length > 0 && (
           <div className="mt-5">
-            <div className="mb-1 flex items-center justify-between text-xs font-semibold text-muted-foreground">
+            <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold tracking-[0.14em] uppercase text-muted-foreground">
               <span>Sub-task progress</span>
               <span>
                 {doneKids}/{kids.length}
               </span>
             </div>
-            <Progress value={(doneKids / kids.length) * 100} />
+            <Progress value={(doneKids / kids.length) * 100} className="h-1" />
           </div>
         )}
       </div>
 
       {kids.length > 0 && <TimelineBar task={task} children={kids} />}
 
-      <section className="surface-card divide-y overflow-hidden">
-        <p className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+      <section className="divide-y border-y border-border">
+        <p className="py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           Sub-tasks
         </p>
         {kids.map((k) => (
           <TaskRow key={k.id} task={k} />
         ))}
         {!kids.length && (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className="border-b border-dashed py-10 text-center text-sm text-muted-foreground">
             Break this down into smaller steps.
           </p>
         )}

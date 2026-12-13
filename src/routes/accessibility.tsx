@@ -4,11 +4,11 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/accessibility")({
   head: () => ({
     meta: [
-      { title: "Accessibility — NextOnList" },
+      { title: "Accessibility — Aasma" },
       {
         name: "description",
         content:
-          "NextOnList accessibility statement: WCAG 2.1 AA target, built-in support, known limitations, and how to report accessibility barriers.",
+          "Aasma accessibility statement: WCAG 2.1 AA target, built-in support, known limitations, and how to report accessibility barriers.",
       },
     ],
   }),
@@ -19,7 +19,7 @@ function AccessibilityPage() {
   return (
     <LegalLayout title="Accessibility Statement" updated="December 11, 2026">
       <p>
-        NextOnList aims to conform to the{" "}
+        Aasma aims to conform to the{" "}
         <strong>Web Content Accessibility Guidelines (WCAG) 2.1 Level AA</strong>, consistent with
         the US ADA/Section 508, the European Accessibility Act (EN 301 549), the UK Equality Act,
         and Canada's AODA. Accessibility is a work in progress; this statement describes the current
@@ -66,7 +66,7 @@ function AccessibilityPage() {
       <h2>Feedback</h2>
       <p>
         If you encounter an accessibility barrier, please open an issue on our GitHub repository
-        (github.com/abhijeetbafna/nextonlist) describing the page, the assistive technology/browser
+        (github.com/abhijeetbafna/aasma) describing the page, the assistive technology/browser
         you used, and what happened. We aim to respond within 14 days and to fix verified barriers
         in the normal release flow.
       </p>

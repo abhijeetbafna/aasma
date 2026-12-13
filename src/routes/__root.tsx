@@ -77,25 +77,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "NextOnList — Plan what's next, real timelines" },
+      { title: "Aasma — Plan what's next, real timelines" },
       {
         name: "description",
         content:
-          "NextOnList keeps big goals and their sub-tasks on one timeline, with buckets, a board, habits and a dashboard that shows where your week went.",
+          "Aasma keeps big goals and their sub-tasks on one timeline, with buckets, a board, habits and a dashboard that shows where your week went.",
       },
-      { property: "og:title", content: "NextOnList — Plan what's next, real timelines" },
+      { property: "og:title", content: "Aasma — Plan what's next, real timelines" },
       {
         property: "og:description",
         content:
-          "NextOnList keeps big goals and their sub-tasks on one timeline, with buckets, a board, habits and a dashboard that shows where your week went.",
+          "Aasma keeps big goals and their sub-tasks on one timeline, with buckets, a board, habits and a dashboard that shows where your week went.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "NextOnList — Plan what's next, real timelines" },
+      { name: "twitter:title", content: "Aasma — Plan what's next, real timelines" },
       {
         name: "twitter:description",
         content:
-          "NextOnList keeps big goals and their sub-tasks on one timeline, with buckets, a board, habits and a dashboard that shows where your week went.",
+          "Aasma keeps big goals and their sub-tasks on one timeline, with buckets, a board, habits and a dashboard that shows where your week went.",
       },
     ],
     links: [
@@ -103,7 +103,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.svg?v=3", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3" },
+      { rel: "manifest", href: "/site.webmanifest?v=3" },
+      { name: "theme-color", content: "#2563eb" },
     ],
   }),
   shellComponent: RootShell,
@@ -141,15 +145,17 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAppRoute = APP_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  // Auth is a focused, full-screen surface with its own footer.
+  const isAuthRoute = pathname === "/auth";
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
+      <div id="top" className="flex min-h-screen flex-col">
         <div className="flex-1">
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </div>
-        {!isAppRoute && <SiteFooter />}
+        {!isAppRoute && !isAuthRoute && <SiteFooter tone={pathname === "/" ? "cool" : "default"} />}
       </div>
       <Toaster position="top-right" richColors />
     </QueryClientProvider>

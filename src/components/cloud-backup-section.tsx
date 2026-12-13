@@ -127,7 +127,7 @@ export function CloudBackupSection() {
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex items-start justify-between gap-3 rounded-xl bg-muted/50 px-4 py-3">
+          <div className="flex items-start justify-between gap-3 rounded-lg bg-muted/50 px-4 py-3">
             <div>
               <p className="text-sm font-semibold">Automatic backups</p>
               <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
@@ -144,7 +144,7 @@ export function CloudBackupSection() {
               aria-label="Automatic backups"
             />
           </div>
-          <div className="flex items-start justify-between gap-3 rounded-xl bg-muted/50 px-4 py-3">
+          <div className="flex items-start justify-between gap-3 rounded-lg bg-muted/50 px-4 py-3">
             <div>
               <p className="text-sm font-semibold">Include attachments</p>
               <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
@@ -185,7 +185,7 @@ export function CloudBackupSection() {
         >
           <h2 className="text-base font-bold">Restore this backup?</h2>
           <dl className="grid gap-2 text-sm sm:grid-cols-3">
-            <div className="rounded-xl bg-muted/50 px-3 py-2.5">
+            <div className="rounded-lg bg-muted/50 px-3 py-2.5">
               <dt className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                 Backup date
               </dt>
@@ -193,7 +193,7 @@ export function CloudBackupSection() {
                 {new Date(restore.preview.preview.exportedAt).toLocaleString()}
               </dd>
             </div>
-            <div className="rounded-xl bg-muted/50 px-3 py-2.5">
+            <div className="rounded-lg bg-muted/50 px-3 py-2.5">
               <dt className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                 Contents
               </dt>
@@ -202,7 +202,7 @@ export function CloudBackupSection() {
                 attachment file(s)
               </dd>
             </div>
-            <div className="rounded-xl bg-muted/50 px-3 py-2.5">
+            <div className="rounded-lg bg-muted/50 px-3 py-2.5">
               <dt className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                 Version
               </dt>
@@ -213,10 +213,10 @@ export function CloudBackupSection() {
             </div>
           </dl>
           {restore.preview.conflict && (
-            <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+            <p className="flex items-start gap-2 rounded-md border border-p-high/30 bg-p-high/10 px-3 py-2 text-xs font-medium leading-5 text-p-high">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              Both this device and the backup changed since the last backup. Merging is recommended
-              — replace discards everything not in the backup (you have{" "}
+              Both this device and the backup changed since the last backup. Merging is recommended.
+              Replace discards everything not in the backup (you have{" "}
               {restore.preview.localTaskCount} local task(s) now).
             </p>
           )}
@@ -336,9 +336,9 @@ function ProviderCard(props: {
   }
 
   const pill = connected
-    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+    ? "bg-success/10 text-success"
     : status?.needsReconnect
-      ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+      ? "bg-p-high/10 text-p-high"
       : "bg-muted text-muted-foreground";
   const pillLabel = connected
     ? `Connected${status?.accountLabel ? ` · ${status.accountLabel}` : ""}`
@@ -354,7 +354,7 @@ function ProviderCard(props: {
           <p className="mt-0.5 max-w-md text-sm text-muted-foreground">{provider.description}</p>
         </div>
         <span
-          className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${pill}`}
+          className={`inline-flex items-center rounded-sm px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${pill}`}
         >
           {pillLabel}
         </span>
@@ -370,7 +370,7 @@ function ProviderCard(props: {
       )}
 
       {needsSetup && showSetup && (
-        <div className="space-y-3 rounded-xl bg-muted/50 p-4">
+        <div className="space-y-3 rounded-lg bg-muted/50 p-4">
           <p className="text-xs leading-5 text-muted-foreground">
             {provider.setupHint.replace("<origin>", origin)}
           </p>
@@ -442,7 +442,7 @@ function ProviderCard(props: {
       </div>
 
       {connected && versionsFor === provider.id && (
-        <div className="space-y-2 rounded-xl border p-3">
+        <div className="space-y-2 rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold">Backup versions (latest {10})</p>
             <Button

@@ -4,11 +4,11 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Service — NextOnList" },
+      { title: "Terms of Service — Aasma" },
       {
         name: "description",
         content:
-          "Terms for using NextOnList: local-first accounts, recovery-phrase responsibility, acceptable use, and the free service as provided.",
+          "Terms for using Aasma: local-first accounts, recovery-phrase responsibility, acceptable use, and the free service as provided.",
       },
     ],
   }),
@@ -20,7 +20,7 @@ function TermsPage() {
     <LegalLayout title="Terms of Service" updated="December 11, 2026">
       <h2>1. Agreement</h2>
       <p>
-        By creating a local account or using NextOnList ("the Service"), operated by the NextOnList
+        By creating a local account or using Aasma ("the Service"), operated by the Aasma
         contributors ("we", "us") as open-source software, you agree to these Terms and our{" "}
         <a href="/privacy">Privacy Policy</a>. If you do not agree, do not use the Service.
       </p>
@@ -58,7 +58,7 @@ function TermsPage() {
 
       <h2>4. The Service (free; no billing)</h2>
       <p>
-        NextOnList is currently free and open-source (MIT License for the code). There are no
+        Aasma is currently free and open-source (MIT License for the code). There are no
         subscriptions, payments, auto-renewals, or cancellation flows because nothing is charged. If
         paid features are ever introduced, pricing, renewal, and cancellation terms will be
         presented before purchase and cancellation will be as easy as signup, as required by
@@ -109,7 +109,7 @@ function TermsPage() {
 
       <h2>8. Intellectual property</h2>
       <p>
-        NextOnList code is available under the MIT License (see <a href="/licenses">Licenses</a>).
+        Aasma code is available under the MIT License (see <a href="/licenses">Licenses</a>).
         Third-party components remain under their respective licenses. Nothing in these Terms
         transfers ownership of your content to us.
       </p>

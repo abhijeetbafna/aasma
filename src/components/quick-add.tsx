@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -61,11 +60,9 @@ export function QuickAdd({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="size-4 text-primary" /> Quick add
-            </DialogTitle>
+            <DialogTitle>Quick add</DialogTitle>
             <DialogDescription>
-              Try “Send report tomorrow 5pm !high” — dates, priority and repeats are picked up
+              Try “Send report tomorrow 5pm !high”. Dates, priority and repeats are picked up
               automatically.
             </DialogDescription>
           </DialogHeader>
@@ -77,6 +74,7 @@ export function QuickAdd({
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
             placeholder="Task title, date, !priority…"
+            className="h-11 text-base"
           />
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

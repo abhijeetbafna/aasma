@@ -4,11 +4,10 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/licenses")({
   head: () => ({
     meta: [
-      { title: "Open-Source Licenses — NextOnList" },
+      { title: "Open-Source Licenses — Aasma" },
       {
         name: "description",
-        content:
-          "NextOnList is MIT-licensed open-source. Third-party components and their licenses.",
+        content: "Aasma is MIT-licensed open-source. Third-party components and their licenses.",
       },
     ],
   }),
@@ -18,9 +17,9 @@ export const Route = createFileRoute("/licenses")({
 function LicensesPage() {
   return (
     <LegalLayout title="Open-Source Licenses" updated="December 11, 2026">
-      <h2>NextOnList itself</h2>
+      <h2>Aasma itself</h2>
       <p>
-        NextOnList is licensed under the <strong>MIT License</strong> (see the LICENSE file in the
+        Aasma is licensed under the <strong>MIT License</strong> (see the LICENSE file in the
         repository). You may use, copy, modify, and distribute it under those terms, including
         commercially, keeping the copyright and permission notices.
       </p>

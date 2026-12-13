@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CloudCallbackRouteImport } from './routes/cloud-callback'
 import { Route as LicensesRouteImport } from './routes/licenses'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReleasesRouteImport } from './routes/releases'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -61,6 +62,11 @@ const LicensesRoute = LicensesRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReleasesRoute = ReleasesRouteImport.update({
+  id: '/releases',
+  path: '/releases',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SecurityRoute = SecurityRouteImport.update({
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/cloud-callback': typeof CloudCallbackRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
+  '/releases': typeof ReleasesRoute
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/cloud-callback': typeof CloudCallbackRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
+  '/releases': typeof ReleasesRoute
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/cloud-callback': typeof CloudCallbackRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
+  '/releases': typeof ReleasesRoute
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/cloud-callback'
     | '/licenses'
     | '/privacy'
+    | '/releases'
     | '/security'
     | '/sitemap.xml'
     | '/terms'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/cloud-callback'
     | '/licenses'
     | '/privacy'
+    | '/releases'
     | '/security'
     | '/sitemap.xml'
     | '/terms'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/cloud-callback'
     | '/licenses'
     | '/privacy'
+    | '/releases'
     | '/security'
     | '/sitemap.xml'
     | '/terms'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   CloudCallbackRoute: typeof CloudCallbackRoute
   LicensesRoute: typeof LicensesRoute
   PrivacyRoute: typeof PrivacyRoute
+  ReleasesRoute: typeof ReleasesRoute
   SecurityRoute: typeof SecurityRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -313,6 +326,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/releases': {
+      id: '/releases'
+      path: '/releases'
+      fullPath: '/releases'
+      preLoaderRoute: typeof ReleasesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/security': {
@@ -437,6 +457,7 @@ const rootRouteChildren: RootRouteChildren = {
   CloudCallbackRoute: CloudCallbackRoute,
   LicensesRoute: LicensesRoute,
   PrivacyRoute: PrivacyRoute,
+  ReleasesRoute: ReleasesRoute,
   SecurityRoute: SecurityRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,

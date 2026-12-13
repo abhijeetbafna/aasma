@@ -113,14 +113,15 @@ export function BucketDialog({ open, onOpenChange, bucket }: Props) {
 
           <div className="grid gap-2">
             <Label>Emoji icon</Label>
-            <div className="flex flex-wrap gap-1.5 rounded-xl border p-2 bg-muted/20">
+            <div className="flex flex-wrap gap-1 rounded-lg border bg-muted/20 p-2">
               {EMOJI_PRESETS.map((e) => (
                 <button
                   key={e}
                   type="button"
                   onClick={() => setIcon(e)}
-                  className={`size-8 rounded-lg text-lg flex items-center justify-center transition-all cursor-pointer ${
-                    icon === e ? "bg-primary/20 ring-2 ring-primary" : "hover:bg-muted"
+                  aria-pressed={icon === e}
+                  className={`flex size-8 cursor-pointer items-center justify-center rounded-md text-lg transition-colors duration-150 ${
+                    icon === e ? "bg-primary/15 ring-1 ring-primary/50" : "hover:bg-muted"
                   }`}
                 >
                   {e}
@@ -146,9 +147,10 @@ export function BucketDialog({ open, onOpenChange, bucket }: Props) {
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
-                  className={`size-7 rounded-full transition-all cursor-pointer ${
+                  aria-pressed={color === c}
+                  className={`size-7 rounded-full transition-colors duration-150 cursor-pointer ${
                     color === c
-                      ? "ring-2 ring-offset-2 ring-primary scale-110"
+                      ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
                       : "opacity-80 hover:opacity-100"
                   }`}
                   style={{ backgroundColor: c }}

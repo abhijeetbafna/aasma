@@ -1,12 +1,12 @@
 <div align="center">
 
-# NextOnList 📋
+# Aasma 📋
 
 **Plan what's next. Track every small step.**
 
 A modern, high-performance task management and productivity workspace designed for deep work, real-time planning, and habit consistency.
 
-[![Website](https://img.shields.io/badge/Website-nextonlist.com-6366f1?style=for-the-badge&logo=google-chrome&logoColor=white)](https://nextonlist.com)
+[![Website](https://img.shields.io/badge/Website-Aasma.com-6366f1?style=for-the-badge&logo=google-chrome&logoColor=white)](https://Aasma.com)
 [![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite_6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
@@ -17,9 +17,18 @@ A modern, high-performance task management and productivity workspace designed f
 
 ---
 
+## 🆕 Latest changes
+
+- Nested-arch logo, with a favicon and app icons for the browser, iOS and Android.
+- Privacy section rebuilt to show how data moves between paired devices.
+- Pill navbar with a highlight that follows the section in view.
+- The Aasma name is now used across the app, the docs and the legal pages.
+
+---
+
 ## 🌟 Overview
 
-**NextOnList** bridges the gap between high-level project roadmaps and day-to-day execution. Instead of treating tasks as flat, disconnected to-do lists, NextOnList keeps parent goals, nested sub-tasks, emoji buckets, and daily habit streaks on one calm, responsive workspace.
+**Aasma** bridges the gap between high-level project roadmaps and day-to-day execution. Instead of treating tasks as flat, disconnected to-do lists, Aasma keeps parent goals, nested sub-tasks, emoji buckets, and daily habit streaks on one calm, responsive workspace.
 
 ---
 
@@ -54,7 +63,7 @@ A modern, high-performance task management and productivity workspace designed f
 ## 📂 Project Structure
 
 ```text
-nextonlist/
+Aasma/
 ├── src/
 │   ├── components/       # Reusable UI components & dialogs (AppShell, Kanban, Habits, etc.)
 │   ├── lib/              # Local data layer (api.ts), identity/, sync/ (Automerge+Nostr), utilities
@@ -62,7 +71,7 @@ nextonlist/
 │   ├── lib/sync/         # Automerge doc engine, Nostr transport, pairing, store
 │   ├── routes/           # TanStack file-based routes (Dashboard, Board, Calendar, Tasks, Habits, Auth)
 │   └── main.tsx          # Application entry point
-├── public/               # Static assets & NextOnList favicon
+├── public/               # Static assets & Aasma favicon
 ├── supabase/             # Legacy Supabase schema (retained for data reference; app no longer uses it)
 ├── package.json
 └── vite.config.ts
@@ -80,7 +89,7 @@ nextonlist/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/abhijeetbafna/nextonlist.git
+git clone https://github.com/abhijeetbafna/aasma.git
 cd nextonlist
 ```
 
@@ -94,7 +103,7 @@ bun install
 
 ### 3. Configure environment variables
 
-None required — NextOnList is local-first with no backend and no secrets to configure
+None required — Aasma is local-first with no backend and no secrets to configure
 (see `.env.example`). Create an account in the app; you'll get a 24-word recovery phrase
 to save for restoring on other devices.
 
@@ -152,9 +161,9 @@ one remaining item is deciding on purging the old tracked `.env` from git histor
 
 ## ⚖️ Legal & Compliance
 
-- [Privacy Policy](https://nextonlist.com/privacy) · [Terms of Service](https://nextonlist.com/terms) ·
-  [Security](https://nextonlist.com/security) · [Accessibility](https://nextonlist.com/accessibility) ·
-  [Licenses](https://nextonlist.com/licenses) (pages also linked in the site footer)
+- [Privacy Policy](https://Aasma.com/privacy) · [Terms of Service](https://Aasma.com/terms) ·
+  [Security](https://Aasma.com/security) · [Accessibility](https://Aasma.com/accessibility) ·
+  [Licenses](https://Aasma.com/licenses) (pages also linked in the site footer)
 - Compliance register & processing inventory: [`docs/legal/COMPLIANCE.md`](docs/legal/COMPLIANCE.md)
 - Security reporting: see [`SECURITY.md`](SECURITY.md)
 
@@ -163,5 +172,5 @@ one remaining item is deciding on purging the old tracked `.env` from git histor
 Distributed under the **MIT License**. See `LICENSE` for more information.
 
 <div align="center">
-  <sub>Built with ❤️ for focused, intentional productivity on <strong>NextOnList</strong>.</sub>
+  <sub>Built with ❤️ for focused, intentional productivity on <strong>Aasma</strong>.</sub>
 </div>

@@ -14,7 +14,7 @@ export function LegalLayout({
     <main className="mx-auto w-full max-w-3xl px-4 py-14">
       <p className="text-sm">
         <Link to="/" className="text-primary hover:underline">
-          ← Back to NextOnList
+          ← Back to Aasma
         </Link>
       </p>
       <h1 className="mt-6 font-display text-3xl font-extrabold sm:text-4xl">{title}</h1>

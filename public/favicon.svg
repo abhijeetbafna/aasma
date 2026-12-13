@@ -1,18 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Aasma app icon</title>
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#8b5cf6"/>
+    <linearGradient id="aasma-sky" x1="4" y1="0" x2="60" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#0891b2"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="8" fill="url(#bg)"/>
-  <!-- Top list item with check -->
-  <path d="M7 11.5L10.5 15L17.5 8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <line x1="19.5" y1="11.5" x2="25" y2="11.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
-  <!-- Second list item / next queue -->
-  <circle cx="8.5" cy="19.5" r="1.75" fill="#ffffff" opacity="0.9"/>
-  <line x1="13.5" y1="19.5" x2="25" y2="19.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
-  <!-- Third list item / next action -->
-  <circle cx="8.5" cy="25" r="1.75" fill="#ffffff" opacity="0.6"/>
-  <line x1="13.5" y1="25" x2="21" y2="25" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+  <rect width="64" height="64" rx="15" fill="url(#aasma-sky)"/>
+  <g transform="translate(1.05 2.26) scale(0.2418)">
+    <path d="M32 201V99a68 68 0 0 1 136 0v102" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="butt"/>
+    <path d="M72 201V123a28 28 0 0 1 56 0v78" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="butt"/>
+  </g>
 </svg>

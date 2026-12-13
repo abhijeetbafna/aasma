@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Flame, Plus, Trash2 } from "lucide-react";
+import { Check, Flame, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -10,12 +10,12 @@ import { LABEL_COLORS } from "@/lib/types";
 export const Route = createFileRoute("/_authenticated/habits")({
   head: () => ({
     meta: [
-      { title: "Habits — NextOnList" },
+      { title: "Habits — Aasma" },
       {
         name: "description",
         content: "Track daily habits with streaks and a 30-day check-in grid.",
       },
-      { property: "og:title", content: "Habits — NextOnList" },
+      { property: "og:title", content: "Habits — Aasma" },
       {
         property: "og:description",
         content: "Track daily habits with streaks and a 30-day check-in grid.",
@@ -54,14 +54,21 @@ function HabitsPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight">Habits</h1>
-        <p className="text-sm text-muted-foreground">Small things, done often.</p>
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[1.6rem] leading-tight font-extrabold tracking-tight">
+            Habits
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">Small things, done often.</p>
+        </div>
+        <p className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+          {habits.length} habit{habits.length === 1 ? "" : "s"} · last 30 days
+        </p>
       </header>
 
       <form
-        className="flex gap-2"
+        className="flex gap-2 border-y border-border py-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;
@@ -77,55 +84,72 @@ function HabitsPage() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="New habit — e.g. Read 20 pages"
+          className="border-0 bg-transparent shadow-none focus-visible:ring-0"
         />
-        <Button type="submit" className="gap-2 shrink-0">
+        <Button type="submit" className="shrink-0 gap-2">
           <Plus className="size-4" /> Add
         </Button>
       </form>
 
-      <div className="space-y-3">
-        {habits.map((h) => (
-          <div key={h.id} className="surface-card p-4">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-              <div className="flex min-w-0 items-center gap-2">
-                <span
-                  className="size-3 shrink-0 rounded-full"
-                  style={{ backgroundColor: h.color }}
-                />
-                <span className="truncate font-semibold">{h.name}</span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-p-high/10 px-2 py-0.5 text-xs font-bold text-p-high">
-                  <Flame className="size-3" /> {streak(h.id)}
-                </span>
+      <div className="divide-y divide-border border-y border-border">
+        {habits.map((h) => {
+          const doneToday = has(h.id, dayKey(0));
+          return (
+            <div key={h.id} className="py-4">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: h.color }}
+                  />
+                  <span className="truncate font-semibold">{h.name}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                    <Flame className="size-3 text-p-high" />
+                    {streak(h.id)}
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    size="sm"
+                    variant={doneToday ? "secondary" : "outline"}
+                    className="h-8 gap-1.5 px-3 text-xs"
+                    onClick={() => flip(h.id, dayKey(0))}
+                  >
+                    {doneToday ? <Check className="size-3.5" /> : null}
+                    {doneToday ? "Done today" : "Check in"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 text-muted-foreground hover:text-destructive"
+                    onClick={() => remove.mutate(h.id)}
+                    aria-label="Delete habit"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <Button
-                  size="sm"
-                  variant={has(h.id, dayKey(0)) ? "default" : "outline"}
-                  onClick={() => flip(h.id, dayKey(0))}
-                >
-                  {has(h.id, dayKey(0)) ? "Done today" : "Check in"}
-                </Button>
-                <button onClick={() => remove.mutate(h.id)} aria-label="Delete habit">
-                  <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-                </button>
-              </div>
-            </div>
 
-            <div className="mt-3 flex flex-wrap gap-1">
-              {days.map((d) => (
-                <button
-                  key={d}
-                  title={d}
-                  onClick={() => flip(h.id, d)}
-                  className={cn("size-4 rounded-[4px] transition-transform hover:scale-110")}
-                  style={{ backgroundColor: has(h.id, d) ? h.color : "var(--muted)" }}
-                />
-              ))}
+              <div className="mt-3 flex flex-wrap gap-1">
+                {days.map((d) => (
+                  <button
+                    key={d}
+                    title={d}
+                    onClick={() => flip(h.id, d)}
+                    aria-label={`Toggle ${d}`}
+                    aria-pressed={has(h.id, d)}
+                    className={cn(
+                      "size-4 cursor-pointer rounded-[3px] transition-[transform,box-shadow] duration-150 hover:scale-110 hover:ring-1 hover:ring-ring/40",
+                    )}
+                    style={{ backgroundColor: has(h.id, d) ? h.color : "var(--muted)" }}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         {!habits.length && (
-          <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+          <p className="border-b border-dashed px-4 py-12 text-center text-sm text-muted-foreground">
             No habits yet — add your first one above.
           </p>
         )}

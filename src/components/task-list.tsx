@@ -61,7 +61,7 @@ export function TaskList({
 
   if (!roots.length) {
     return (
-      <p className="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+      <p className="border-y border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
         {emptyLabel}
       </p>
     );
@@ -69,12 +69,12 @@ export function TaskList({
 
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="divide-y divide-border border-y border-border">
         {roots.map((task) => {
           const kids = childrenOf(task.id);
           const open = expanded.includes(task.id);
           return (
-            <li key={task.id} className="surface-card overflow-hidden">
+            <li key={task.id} className="overflow-hidden">
               <TaskRow
                 task={task}
                 subCount={kids.length}
@@ -86,7 +86,7 @@ export function TaskList({
                 onAddSub={() => setSubParent(task)}
               />
               {open && kids.length > 0 && (
-                <ul className="border-t bg-muted/30">
+                <ul className="border-t bg-muted/20">
                   {kids.map((kid) => (
                     <li key={kid.id} className="border-b last:border-b-0">
                       <TaskRow task={kid} nested onEdit={() => setEditing(kid)} />
@@ -152,7 +152,7 @@ function TaskRowComponent({
         <button
           onClick={onToggle}
           aria-label="Toggle sub-tasks"
-          className="mt-0.5 text-muted-foreground"
+          className="mt-0.5 cursor-pointer text-muted-foreground transition-colors duration-150 hover:text-foreground"
         >
           <ChevronRight className={cn("size-4 transition-transform", expanded && "rotate-90")} />
         </button>
@@ -180,15 +180,16 @@ function TaskRowComponent({
           >
             {task.title}
           </Link>
-          <span
-            className={cn(
-              "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0",
-              task.status === "done" && "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-              task.status === "in_progress" && "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-              task.status === "on_hold" && "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-              task.status === "todo" && "bg-muted text-muted-foreground",
-            )}
-          >
+          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                task.status === "done" && "bg-success",
+                task.status === "in_progress" && "bg-p-medium",
+                task.status === "on_hold" && "bg-p-high",
+                task.status === "todo" && "bg-muted-foreground/50",
+              )}
+            />
             {task.status.replace("_", " ")}
           </span>
           {(task.labels ?? []).map((l) => (
@@ -238,7 +239,7 @@ function TaskRowComponent({
                 update.mutate({ id: task.id, status: "on_hold", completed_at: null });
                 toast.info(`Paused “${task.title}” (On Hold)`);
               }}
-              className="h-8 gap-1.5 text-xs font-semibold text-amber-600 hover:bg-amber-500/15 dark:text-amber-400 border border-amber-500/20 cursor-pointer"
+              className="h-7 gap-1.5 px-2 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
               title="Pause task (moves to On Hold)"
             >
               <Pause className="size-3.5 fill-current" />
@@ -252,7 +253,7 @@ function TaskRowComponent({
                 update.mutate({ id: task.id, status: "in_progress", completed_at: null });
                 toast.success(`Started “${task.title}” (In Progress)`);
               }}
-              className="h-8 gap-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-500/15 dark:text-blue-400 border border-blue-500/20 cursor-pointer"
+              className="h-7 gap-1.5 px-2 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
               title="Start task (moves to In Progress)"
             >
               <Play className="size-3.5 fill-current" />
@@ -269,7 +270,7 @@ function TaskRowComponent({
               update.mutate({ id: task.id, status: "todo", completed_at: null });
               toast.info(`Reopened “${task.title}”`);
             }}
-            className="h-8 gap-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted border border-muted cursor-pointer"
+            className="h-7 gap-1.5 px-2 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
             title="Reopen task (moves to To Do)"
           >
             <RotateCcw className="size-3.5" />
@@ -287,7 +288,7 @@ function TaskRowComponent({
               });
               toast.success(`Completed “${task.title}”`);
             }}
-            className="h-8 gap-1.5 text-xs font-semibold text-emerald-600 hover:bg-emerald-500/15 dark:text-emerald-400 border border-emerald-500/20 cursor-pointer"
+            className="h-7 gap-1.5 px-2 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
             title="Complete task (moves to Done)"
           >
             <Check className="size-3.5 stroke-[3]" />

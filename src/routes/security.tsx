@@ -4,11 +4,11 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/security")({
   head: () => ({
     meta: [
-      { title: "Security — NextOnList" },
+      { title: "Security — Aasma" },
       {
         name: "description",
         content:
-          "How NextOnList protects your data: cryptographic identity, encrypted local vault, device certificates, and responsible disclosure.",
+          "How Aasma protects your data: cryptographic identity, encrypted local vault, device certificates, and responsible disclosure.",
       },
     ],
   }),
@@ -19,11 +19,11 @@ function SecurityPage() {
   return (
     <LegalLayout title="Security" updated="December 11, 2026">
       <p>
-        NextOnList has no account server and no central database to breach. Your identity is a
-        secp256k1 keypair derived from a 24-word recovery phrase; your password unwraps an encrypted
-        vault (PBKDF2-HMAC-SHA256, 600,000 iterations + AES-256-GCM) that lives only in your
-        browser. Synchronization is end-to-end encrypted to public relays, which can see metadata
-        (public key, timing, sizes) but never plaintext.
+        Aasma has no account server and no central database to breach. Your identity is a secp256k1
+        keypair derived from a 24-word recovery phrase; your password unwraps an encrypted vault
+        (PBKDF2-HMAC-SHA256, 600,000 iterations + AES-256-GCM) that lives only in your browser.
+        Synchronization is end-to-end encrypted to public relays, which can see metadata (public
+        key, timing, sizes) but never plaintext.
       </p>
 
       <h2>How we protect data</h2>
@@ -72,17 +72,17 @@ function SecurityPage() {
       <p>
         Please report privately via GitHub Security Advisories at{" "}
         <a
-          href="https://github.com/abhijeetbafna/nextonlist/security/advisories/new"
+          href="https://github.com/abhijeetbafna/aasma/security/advisories/new"
           target="_blank"
           rel="noreferrer"
         >
-          github.com/abhijeetbafna/nextonlist/security/advisories/new
+          github.com/abhijeetbafna/aasma/security/advisories/new
         </a>{" "}
         — please do not open public issues for security flaws, and please do not test against other
         users' data or flood public relays. Coordinated disclosure is appreciated. The full policy
         (supported versions, scope) is in{" "}
         <a
-          href="https://github.com/abhijeetbafna/nextonlist/blob/main/SECURITY.md"
+          href="https://github.com/abhijeetbafna/aasma/blob/aasma/SECURITY.md"
           target="_blank"
           rel="noreferrer"
         >
@@ -90,7 +90,7 @@ function SecurityPage() {
         </a>{" "}
         in the repository, and the engineering threat model is in{" "}
         <a
-          href="https://github.com/abhijeetbafna/nextonlist/blob/main/docs/SECURITY.md"
+          href="https://github.com/abhijeetbafna/aasma/blob/aasma/docs/SECURITY.md"
           target="_blank"
           rel="noreferrer"
         >

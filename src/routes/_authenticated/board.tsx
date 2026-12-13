@@ -9,15 +9,15 @@ import { KanbanBoard } from "@/components/kanban-board";
 export const Route = createFileRoute("/_authenticated/board")({
   head: () => ({
     meta: [
-      { title: "Board — NextOnList" },
+      { title: "Board — Aasma" },
       {
         name: "description",
-        content: "Drag tasks between To Do, In Progress and Done on the NextOnList board.",
+        content: "Drag tasks between To Do, In Progress and Done on the Aasma board.",
       },
-      { property: "og:title", content: "Board — NextOnList" },
+      { property: "og:title", content: "Board — Aasma" },
       {
         property: "og:description",
-        content: "Drag tasks between To Do, In Progress and Done on the NextOnList board.",
+        content: "Drag tasks between To Do, In Progress and Done on the Aasma board.",
       },
     ],
   }),

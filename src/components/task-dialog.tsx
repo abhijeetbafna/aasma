@@ -270,7 +270,7 @@ export function TaskDialog({ open, onOpenChange, task, parent, defaultBucketId }
           </div>
 
           {isNewParentTask && (
-            <div className="mt-2 flex items-center gap-2 rounded-xl bg-muted/50 p-2 text-xs font-semibold text-muted-foreground">
+            <div className="mt-2 flex items-center gap-2 rounded-lg bg-muted/50 p-2 text-xs font-semibold text-muted-foreground">
               <span
                 className={cn(
                   "flex items-center gap-1 rounded-lg px-2.5 py-1 transition-colors",
@@ -433,7 +433,7 @@ export function TaskDialog({ open, onOpenChange, task, parent, defaultBucketId }
               </div>
 
               {showNewLabel && (
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border p-3 bg-muted/20">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border p-3 bg-muted/20">
                   <Input
                     value={newLabelName}
                     onChange={(e) => setNewLabelName(e.target.value)}
@@ -486,7 +486,7 @@ export function TaskDialog({ open, onOpenChange, task, parent, defaultBucketId }
                         )
                       }
                       className={cn(
-                        "rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer",
+                        "rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-150 cursor-pointer",
                         on
                           ? "ring-2 ring-offset-1 ring-offset-card"
                           : "opacity-60 hover:opacity-100",
@@ -505,7 +505,7 @@ export function TaskDialog({ open, onOpenChange, task, parent, defaultBucketId }
         ) : (
           /* STEP 2: SUB-TASKS BUILDER */
           <div className="space-y-4">
-            <div className="rounded-xl border bg-muted/30 p-3 text-xs space-y-1">
+            <div className="space-y-1 rounded-lg border bg-muted/20 p-3 text-xs">
               <p className="font-bold text-foreground">Task: “{title}”</p>
               <p className="text-muted-foreground">
                 Timeframe: {start ? new Date(start).toLocaleString() : "No start"} →{" "}
@@ -513,8 +513,8 @@ export function TaskDialog({ open, onOpenChange, task, parent, defaultBucketId }
               </p>
             </div>
 
-            <div className="rounded-xl border p-4 space-y-3 bg-card">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="rounded-lg border p-4 space-y-3 bg-card">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Add a Sub-task
               </p>
               <div className="grid gap-3">
@@ -570,11 +570,11 @@ export function TaskDialog({ open, onOpenChange, task, parent, defaultBucketId }
 
             {/* List of draft sub-tasks */}
             <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Sub-tasks ({draftSubtasks.length})
               </p>
               {draftSubtasks.length === 0 ? (
-                <p className="text-xs text-muted-foreground text-center py-4 border border-dashed rounded-xl">
+                <p className="border-y border-dashed py-6 text-center text-xs text-muted-foreground">
                   No sub-tasks added yet. Add some above, or click finish to skip.
                 </p>
               ) : (
@@ -690,7 +690,7 @@ function AttachmentPanel({
           e.preventDefault();
           Array.from(e.dataTransfer.files).forEach((f) => upload.mutate(f));
         }}
-        className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground"
+        className="border-y border-dashed py-8 text-center text-sm text-muted-foreground"
       >
         <Upload className="mx-auto mb-1 size-4" />
         Drag files here, or{" "}
@@ -775,14 +775,14 @@ export function TimelineBar({ task, children }: { task: Task; children: Task[] }
             Visual breakdown of sub-task windows relative to the parent timeframe
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-semibold rounded-full bg-muted/60 px-3 py-1.5 text-muted-foreground">
+        <div className="flex items-center gap-2 rounded-md bg-muted/60 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
           <span>Start: {formatTimeStr(task.start_datetime)}</span>
           <ArrowRight className="size-3 shrink-0 text-primary" />
           <span>Deadline: {formatTimeStr(task.end_datetime)}</span>
         </div>
       </div>
 
-      <div className="rounded-xl bg-muted/30 p-3 space-y-1.5 border">
+      <div className="rounded-lg bg-muted/30 p-3 space-y-1.5 border">
         <p className="text-xs text-muted-foreground flex items-center gap-1.5 font-medium">
           <span className="text-primary font-bold">ℹ️ Schedule Guide:</span> The track below
           represents the full parent timeframe. Each colored bar shows when that specific sub-task
@@ -792,7 +792,7 @@ export function TimelineBar({ task, children }: { task: Task; children: Task[] }
 
       <div className="space-y-4">
         {children.length === 0 ? (
-          <p className="text-xs text-muted-foreground py-4 text-center border border-dashed rounded-xl">
+          <p className="border-y border-dashed py-6 text-center text-xs text-muted-foreground">
             No sub-tasks added yet.
           </p>
         ) : (
@@ -817,7 +817,7 @@ export function TimelineBar({ task, children }: { task: Task; children: Task[] }
                   : `Scheduled ~${Math.round(left)}% through parent timeframe`;
 
             return (
-              <div key={c.id} className="space-y-2 rounded-xl border bg-muted/20 p-3">
+              <div key={c.id} className="space-y-2 rounded-lg border bg-muted/20 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <PriorityDot priority={c.priority} />
@@ -831,10 +831,8 @@ export function TimelineBar({ task, children }: { task: Task; children: Task[] }
                     </span>
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-                        isDone
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                          : "bg-primary/15 text-primary",
+                        "rounded-sm px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]",
+                        isDone ? "bg-success/10 text-success" : "bg-primary/15 text-primary",
                       )}
                     >
                       {c.status.replace("_", " ")}
@@ -854,8 +852,8 @@ export function TimelineBar({ task, children }: { task: Task; children: Task[] }
                         <div className="relative h-3 w-full overflow-hidden rounded-full bg-muted/80 cursor-pointer">
                           <div
                             className={cn(
-                              "absolute top-0 bottom-0 rounded-full transition-all flex items-center justify-center text-[9px] font-bold text-primary-foreground shadow-xs",
-                              isDone ? "bg-emerald-500" : "bg-primary",
+                              "absolute top-0 bottom-0 rounded-full transition-colors duration-150 flex items-center justify-center text-[9px] font-bold text-primary-foreground shadow-xs",
+                              isDone ? "bg-success" : "bg-primary",
                             )}
                             style={{ left: `${left}%`, width: `${width}%` }}
                           />

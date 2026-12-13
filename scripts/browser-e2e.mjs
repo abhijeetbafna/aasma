@@ -188,7 +188,7 @@ try {
     `${phrase.split(/\s+/).length} words`,
   );
   await a.getByRole("checkbox").check();
-  await a.getByRole("button", { name: /Continue to NextOnList/ }).click();
+  await a.getByRole("button", { name: /Continue to Aasma/ }).click();
   await a.waitForURL(/dashboard/, { timeout: 30_000 });
   report("A lands on dashboard", true);
 
