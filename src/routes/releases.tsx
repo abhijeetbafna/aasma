@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronDown, GitCommitHorizontal, Sparkles } from "lucide-react";
+import { ChevronDown, GitCommitHorizontal, History } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import { RELEASES, type ReleaseChangeKind } from "@/lib/release-notes";
 import { cn } from "@/lib/utils";
@@ -88,7 +88,7 @@ function ReleasesPage() {
         />
         <div className="relative mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[10.5px] font-semibold tracking-[0.16em] text-[#a9c3e3] uppercase">
-            <Sparkles className="size-3.5" />
+            <History className="size-3.5" />
             Release notes
           </p>
           <h1 className="mt-5 max-w-3xl text-balance font-display text-[2.2rem] leading-[1.05] font-bold tracking-[-0.035em] sm:text-[2.9rem]">

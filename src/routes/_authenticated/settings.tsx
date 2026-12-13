@@ -10,7 +10,7 @@ import {
   Plus,
   Settings as SettingsIcon,
   ShieldCheck,
-  Sparkles,
+  Shapes,
   Tag,
   Trash2,
   Upload,
@@ -445,7 +445,7 @@ function SettingsPage() {
                                 : "text-muted-foreground",
                             )}
                           >
-                            <Sparkles className="size-3 text-amber-500" /> Abstract
+                            <Shapes className="size-3 text-amber-500" /> Abstract
                           </button>
                         </div>
 

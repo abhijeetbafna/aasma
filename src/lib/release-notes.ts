@@ -149,4 +149,101 @@ export const RELEASES: Release[] = [
       },
     ],
   },
+  {
+    version: "0.4.0",
+    date: "November 26, 2026",
+    title: "Dashboard and habit streaks",
+    summary: "A weekly dashboard, habit streaks and a faster way to move through the task list.",
+    changes: [
+      {
+        kind: "new",
+        title: "Weekly dashboard",
+        body: "Completion rate, priority mix and workload for the current week, with text summaries next to each chart.",
+      },
+      {
+        kind: "new",
+        title: "Habit streaks",
+        body: "Each habit shows its current streak and a 30-day grid, so a missed day is easy to see.",
+      },
+      {
+        kind: "improved",
+        title: "Faster keyboard flow in the task list",
+        body: "Move between tasks, open one and close it again without reaching for the mouse.",
+      },
+    ],
+  },
+  {
+    version: "0.3.0",
+    date: "November 12, 2026",
+    title: "Board, calendar and habits",
+    summary: "The same tasks in three views, plus habit tracking and a dark theme.",
+    changes: [
+      {
+        kind: "new",
+        title: "Board view",
+        body: "Drag tasks between To Do, In Progress and Done, or use the buttons on each card.",
+      },
+      {
+        kind: "new",
+        title: "Calendar view",
+        body: "A month grid of tasks by their start and end dates, with a day list for the selected date.",
+      },
+      {
+        kind: "new",
+        title: "Habits",
+        body: "Daily habits with a check-in for each day, kept beside your tasks.",
+      },
+      {
+        kind: "improved",
+        title: "Dark theme",
+        body: "A dark palette for the whole app, remembered on this device.",
+      },
+    ],
+  },
+  {
+    version: "0.2.0",
+    date: "October 29, 2026",
+    title: "Buckets, labels and subtasks",
+    summary: "Group tasks into buckets, tag them with labels, and break a task into dated steps.",
+    changes: [
+      {
+        kind: "new",
+        title: "Buckets and labels",
+        body: "Buckets group work by area (Work, Home, Health). Labels cut across buckets for anything you want to find again.",
+      },
+      {
+        kind: "new",
+        title: "Subtasks with their own dates",
+        body: "A step can start and end on its own day, and the parent task shows the full span.",
+      },
+      {
+        kind: "fixed",
+        title: "Date picker kept the wrong day",
+        body: "A task could land one day off when the device timezone differed from the stored date. Dates now save and read in local time.",
+      },
+    ],
+  },
+  {
+    version: "0.1.0",
+    date: "October 14, 2026",
+    title: "First public build",
+    summary: "The first working version: a task list with priorities and due dates.",
+    changes: [
+      {
+        kind: "new",
+        title: "Tasks with priorities and due dates",
+        body: "Add a task, set a priority, give it a due date, and mark it done from the list.",
+      },
+      {
+        kind: "new",
+        title: "Today view",
+        body: "Everything due today in one list, with overdue tasks kept at the top.",
+      },
+      {
+        kind: "new",
+        title: "Email and password sign-in",
+        body: "The first account flow. It used a small hosted backend, which was replaced later by the local-first vault.",
+      },
+    ],
+  },
 ];
