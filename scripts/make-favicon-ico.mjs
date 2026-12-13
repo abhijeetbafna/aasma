@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const svg = await readFile(join(root, "public/favicon.svg"), "utf8");
+await writeFile(join(root, "public/favicon-v2.svg"), svg);
 const icoSizes = [16, 32, 48];
 
 const browser = await chromium.launch();
@@ -30,7 +31,7 @@ for (const size of icoSizes) icoPngs.push(await render(size));
 // PNG icons for browsers, iOS and Android.
 for (const size of [16, 32, 180, 192, 512]) {
   const name =
-    size === 180 ? "apple-touch-icon.png" : size === 16 || size === 32 ? `favicon-${size}.png` : `icon-${size}.png`;
+    size === 180 ? "apple-touch-icon-v2.png" : size === 16 || size === 32 ? `favicon-${size}.png` : `icon-${size}.png`;
   await writeFile(join(root, "public", name), await render(size));
 }
 
@@ -58,7 +59,9 @@ icoPngs.forEach((png, i) => {
   entries.push(entry);
 });
 
-await writeFile(join(root, "public/favicon.ico"), Buffer.concat([header, ...entries, ...icoPngs]));
+const ico = Buffer.concat([header, ...entries, ...icoPngs]);
+await writeFile(join(root, "public/favicon.ico"), ico);
+await writeFile(join(root, "public/favicon-v2.ico"), ico);
 
 await writeFile(
   join(root, "public/site.webmanifest"),
