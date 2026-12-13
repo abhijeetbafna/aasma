@@ -247,9 +247,7 @@ function DemoWindow() {
             <span className="size-1.5 rounded-full bg-[#0d9488]" />
             Local
           </span>
-          <span className="grid size-6 place-items-center rounded-[7px] bg-[#08101f] text-white">
-            <AasmaLogo className="size-3.5" />
-          </span>
+          <AasmaLogo className="size-4 text-[#08101f]" />
         </span>
       </div>
 
@@ -257,9 +255,7 @@ function DemoWindow() {
         {/* Sidebar / mobile tabs */}
         <div className="border-b border-[#e7eef7] bg-[#fbfcfe] p-3 md:border-b-0 md:border-r">
           <div className="hidden items-center gap-2 px-2 pb-3 md:flex">
-            <span className="grid size-7 place-items-center rounded-lg bg-[#2563eb] text-white">
-              <AasmaLogo className="size-4" />
-            </span>
+            <AasmaLogo className="size-5 text-[#2563eb]" />
             <span className="font-display text-[13px] font-semibold tracking-[-0.02em]">
               Aasma<span className="text-[#0891b2]">.</span>
             </span>
@@ -755,24 +751,14 @@ function TourRow({
   );
 }
 
-function RouteNode({
-  icon: Icon,
-  label,
-  sub,
-}: {
-  icon: LucideIcon;
-  label: string;
-  sub: string;
-}) {
+function RouteNode({ icon: Icon, label, sub }: { icon: LucideIcon; label: string; sub: string }) {
   return (
     <div className="flex w-[5.5rem] shrink-0 flex-col items-center text-center sm:w-24">
       <span className="grid size-14 place-items-center rounded-full border border-white/15 bg-[#0a1626] text-[#cfdcec]">
         <Icon className="size-6" />
       </span>
       <p className="mt-3 text-[11.5px] leading-4 font-semibold text-white/90">{label}</p>
-      <p className="mt-0.5 font-mono text-[9px] tracking-[0.14em] text-white/35 uppercase">
-        {sub}
-      </p>
+      <p className="mt-0.5 font-mono text-[9px] tracking-[0.14em] text-white/35 uppercase">{sub}</p>
     </div>
   );
 }
@@ -907,7 +893,7 @@ function Landing() {
     <div className="min-h-screen overflow-x-clip bg-[#f7f9fc] text-[#0b1220]">
       <header
         className={cn(
-          "sticky top-0 z-50 border-b bg-white/85 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-300",
+          "fixed inset-x-0 top-0 z-50 border-b bg-white/85 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-300",
           navHidden ? "-translate-y-full" : "translate-y-0",
           navScrolled
             ? "border-[#e2e9f3] shadow-[0_12px_32px_-28px_rgba(15,23,42,0.35)]"
@@ -916,17 +902,15 @@ function Landing() {
       >
         <div className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5" aria-label="Aasma home">
-            <span className="grid size-9 place-items-center rounded-[11px] bg-[#08101f] text-white shadow-[0_8px_18px_-12px_rgba(8,16,31,0.9)]">
-              <AasmaLogo className="size-[20px]" />
-            </span>
-            <span className="hidden font-display text-[19px] font-semibold tracking-[-0.035em] sm:inline">
+            <AasmaLogo className="size-[26px] text-[#08101f]" />
+            <span className="font-display text-[19px] font-semibold tracking-[-0.035em]">
               Aasma<span className="text-[#0891b2]">.</span>
             </span>
           </Link>
 
           <nav
             ref={navRef}
-            className="relative hidden items-center justify-center gap-0.5 rounded-full border border-[#e2e9f3] bg-[#f5f8fd] p-1 lg:flex"
+            className="relative hidden w-fit items-center justify-center justify-self-center gap-0 rounded-full border border-[#e2e9f3] bg-[#f5f8fd] p-1 lg:flex"
             aria-label="Primary"
           >
             <span
@@ -953,7 +937,7 @@ function Landing() {
                   aria-current={active ? "true" : undefined}
                   onClick={holdNav}
                   className={cn(
-                    "relative z-10 rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-200",
+                    "relative z-10 rounded-full px-2.5 py-[7px] text-[13px] font-medium transition-colors duration-200",
                     active ? "text-[#08101f]" : "text-[#55627a] hover:text-[#08101f]",
                   )}
                 >
@@ -1037,7 +1021,7 @@ function Landing() {
         )}
       </header>
 
-      <main>
+      <main className="pt-16">
         {/* Hero */}
         <section className="relative overflow-hidden">
           <div
@@ -1238,7 +1222,7 @@ function Landing() {
                 >
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute -right-1 -top-3 font-display text-[4.6rem] font-bold leading-none tracking-[-0.06em] text-[#eaf1fa] transition-colors duration-200 group-hover:text-[#e2edfb]"
+                    className="pointer-events-none absolute top-3 right-4 font-display text-[3.6rem] font-bold leading-none tracking-[-0.05em] text-[#eaf1fa] transition-colors duration-200 group-hover:text-[#e2edfb]"
                   >
                     0{i + 1}
                   </span>
@@ -1470,11 +1454,7 @@ function Landing() {
                   asChild
                   className="group h-10 rounded-full bg-[#08101f] px-5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#16223a]"
                 >
-                  <a
-                    href="https://github.com/abhijeetbafna/aasma"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="https://github.com/abhijeetbafna/aasma" target="_blank" rel="noreferrer">
                     View source
                     <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </a>
@@ -1533,9 +1513,7 @@ function Landing() {
               aria-hidden
             />
             <div className="relative mx-auto flex max-w-3xl flex-col items-center">
-              <span className="mb-6 grid size-12 place-items-center rounded-[14px] bg-[#08101f] text-white shadow-[0_18px_32px_-20px_rgba(8,16,31,0.9)]">
-                <AasmaLogo className="size-6" />
-              </span>
+              <AasmaLogo className="mb-6 size-9 text-[#08101f]" />
               <h2 className="text-balance font-display text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[#08101f] sm:text-[4rem]">
                 Start with one task.
               </h2>

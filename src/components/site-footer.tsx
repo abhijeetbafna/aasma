@@ -201,9 +201,7 @@ export function SiteFooter({ tone = "default" }: { tone?: FooterTone }) {
               aria-label="Aasma home"
               className="group inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--footer-accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--footer-bg)]"
             >
-              <span className="grid size-11 place-items-center rounded-[14px] bg-[var(--footer-accent)] text-[var(--footer-on-accent)] shadow-[0_12px_26px_-14px_rgba(15,23,42,0.55)] transition-transform duration-300 group-hover:-translate-y-0.5">
-                <AasmaLogo className="size-5" />
-              </span>
+              <AasmaLogo className="size-8 text-[var(--footer-ink)] transition-transform duration-300 group-hover:-translate-y-0.5" />
               <span className="font-display text-[23px] font-semibold tracking-[-0.03em] text-[var(--footer-ink)]">
                 Aasma<span className="text-[var(--footer-spark)]">.</span>
               </span>

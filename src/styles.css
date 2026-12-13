@@ -119,6 +119,7 @@
   --sidebar-accent-foreground: #1d2333;
   --sidebar-border: #e4dac9;
   --sidebar-ring: #3f4e91;
+  --auth-dot: #d8e3f2;
   --gradient-primary: linear-gradient(135deg, #2941e0, #795afa);
   --hero-canvas: linear-gradient(180deg, #000524 0%, #07103c 34%, #2941e0 78%, #795afa 100%);
   --shadow-soft: 0 1px 0 rgb(20 20 16 / 0.03);
@@ -130,6 +131,7 @@
   --radius-card: 12px;
   --background: #121a33;
   --foreground: #f4ede1;
+  --auth-dot: rgb(148 177 214 / 0.16);
   --card: #1a2342;
   --card-foreground: #f4ede1;
   --popover: #1a2342;
@@ -178,8 +180,12 @@
  * Scoped so the signed-in app keeps its warm-paper theme. The .dark rule
  * wins by specificity and swaps the same tokens for night values.
  */
-.auth-cool {
-  --background: #f6f9fe;
+/*
+ * Public pages (policies, releases, auth) run the landing-page palette so the
+ * whole site shares one design system: cool paper, ink text, blue accent.
+ */
+.site-public {
+  --background: #f7f9fc;
   --foreground: #0b1220;
   --card: #ffffff;
   --card-foreground: #0b1220;
@@ -201,35 +207,6 @@
   --input: #cfdcec;
   --ring: #2563eb;
   --auth-dot: #d8e3f2;
-  --auth-glow-blue: rgb(37 99 235 / 0.12);
-  --auth-glow-cyan: rgb(8 145 178 / 0.1);
-}
-
-.dark .auth-cool {
-  --background: #070f1e;
-  --foreground: #e9f1fb;
-  --card: #0e1a2f;
-  --card-foreground: #e9f1fb;
-  --popover: #0e1a2f;
-  --popover-foreground: #e9f1fb;
-  --primary: #6ea8ff;
-  --primary-foreground: #07101f;
-  --secondary: #13213a;
-  --secondary-foreground: #e9f1fb;
-  --muted: #101d33;
-  --muted-foreground: #9db0ca;
-  --accent: #162643;
-  --accent-foreground: #e9f1fb;
-  --destructive: #f87171;
-  --destructive-foreground: #160b0b;
-  --success: #34d399;
-  --success-foreground: #04120d;
-  --border: rgb(154 183 220 / 0.16);
-  --input: rgb(154 183 220 / 0.26);
-  --ring: #6ea8ff;
-  --auth-dot: rgb(148 177 214 / 0.16);
-  --auth-glow-blue: rgb(37 99 235 / 0.22);
-  --auth-glow-cyan: rgb(8 145 178 / 0.18);
 }
 
 /*

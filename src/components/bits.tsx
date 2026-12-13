@@ -101,8 +101,6 @@ export function AasmaLogo({ className = "size-5" }: { className?: string }) {
   );
 }
 
-export const TaskNestLogo = AasmaLogo;
-
 export function GoogleLogo({ className = "size-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24">

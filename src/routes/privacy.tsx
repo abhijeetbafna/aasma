@@ -17,7 +17,12 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <LegalLayout title="Privacy Policy" updated="December 11, 2026">
+    <LegalLayout
+      title="Privacy Policy"
+      eyebrow="Privacy"
+      updated="December 11, 2026"
+      summary="Aasma keeps your tasks on your device. This page explains what stays there, what leaves only when you sync, and the rights you keep either way."
+    >
       <p>
         Aasma is an open-source, <strong>local-first</strong> task application operated by the Aasma
         contributors ("we", "us"). This policy explains what information exists, where it is stored,
@@ -244,8 +249,8 @@ function PrivacyPage() {
         <a href="/security">Security page</a>. We will post material changes to this policy on this
         page with a new "Last updated" date before they take effect. Privacy questions and rights
         requests beyond the self-service controls above: open an issue or private security advisory
-        on our GitHub repository (github.com/abhijeetbafna/aasma) — please do not post personal
-        data in public issues.
+        on our GitHub repository (github.com/abhijeetbafna/aasma) — please do not post personal data
+        in public issues.
       </p>
     </LegalLayout>
   );

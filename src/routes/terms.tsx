@@ -17,7 +17,12 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <LegalLayout title="Terms of Service" updated="December 11, 2026">
+    <LegalLayout
+      title="Terms of Service"
+      eyebrow="Terms"
+      updated="December 11, 2026"
+      summary="The rules for using Aasma: a local account, a recovery phrase only you hold, your own content, and a service given as it is."
+    >
       <h2>1. Agreement</h2>
       <p>
         By creating a local account or using Aasma ("the Service"), operated by the Aasma

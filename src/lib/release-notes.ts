@@ -150,5 +150,3 @@ export const RELEASES: Release[] = [
     ],
   },
 ];
-
-export const LATEST_RELEASE = RELEASES[0];

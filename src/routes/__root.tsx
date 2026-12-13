@@ -9,6 +9,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { AasmaLogo } from "@/components/bits";
 import { SiteFooter } from "@/components/site-footer";
 import { useEffect, type ReactNode } from "react";
 
@@ -17,9 +18,15 @@ import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="site-public flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
+        <p className="flex items-center justify-center gap-2.5">
+          <AasmaLogo className="size-7 text-[#08101f]" />
+          <span className="font-display text-[19px] font-semibold tracking-[-0.03em] text-foreground">
+            Aasma<span className="text-primary">.</span>
+          </span>
+        </p>
+        <h1 className="mt-8 text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
@@ -42,9 +49,15 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="site-public flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+        <p className="flex items-center justify-center gap-2.5">
+          <AasmaLogo className="size-7 text-[#08101f]" />
+          <span className="font-display text-[19px] font-semibold tracking-[-0.03em] text-foreground">
+            Aasma<span className="text-primary">.</span>
+          </span>
+        </p>
+        <h1 className="mt-8 text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -91,6 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#2563eb" },
       { name: "twitter:title", content: "Aasma — Plan what's next, real timelines" },
       {
         name: "twitter:description",
@@ -107,7 +121,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3" },
       { rel: "manifest", href: "/site.webmanifest?v=3" },
-      { name: "theme-color", content: "#2563eb" },
     ],
   }),
   shellComponent: RootShell,
@@ -155,7 +168,7 @@ function RootComponent() {
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </div>
-        {!isAppRoute && !isAuthRoute && <SiteFooter tone={pathname === "/" ? "cool" : "default"} />}
+        {!isAppRoute && !isAuthRoute && <SiteFooter tone="cool" />}
       </div>
       <Toaster position="top-right" richColors />
     </QueryClientProvider>

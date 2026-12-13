@@ -129,9 +129,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       >
         <Link to="/dashboard" className="flex items-center gap-2.5 group">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm group-hover:scale-105 transition-transform">
-            <AasmaLogo className="size-5" />
-          </span>
+          <AasmaLogo className="size-6 shrink-0 text-primary transition-transform group-hover:scale-105" />
           {!collapsed && (
             <span className="truncate font-display text-lg font-extrabold tracking-tight">
               Aasma<span className="text-primary">.</span>

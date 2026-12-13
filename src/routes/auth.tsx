@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AasmaLogo } from "@/components/bits";
@@ -34,11 +34,9 @@ import {
   KeyRound,
   Loader2,
   LockKeyhole,
-  Moon,
   RotateCcw,
   ScanLine,
   ShieldCheck,
-  Sun,
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
@@ -79,26 +77,19 @@ export const Route = createFileRoute("/auth")({
           "Sign in or create your local Aasma vault. Your tasks, habits and timeline stay in this browser.",
       },
     ],
-    scripts: [
-      {
-        children:
-          'try{var t=localStorage.getItem("nextonlist.theme")||localStorage.getItem("tasknest.theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}',
-      },
-    ],
   }),
   component: AuthPage,
 });
 
 type AuthMode = "signin" | "signup" | "phrase" | "restore" | "pair" | "catchphrase";
 
-// Theme is read after mount so the server and first client render agree.
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const STRENGTH_LABEL = ["Too short", "Weak", "Fair", "Good", "Strong"] as const;
+const STRENGTH_TONE = ["bg-destructive", "bg-p-high", "bg-p-medium", "bg-success"] as const;
 
 function AuthPage() {
   const navigate = useNavigate();
   const { mode: entryMode } = Route.useSearch();
   const [mode, setMode] = useState<AuthMode>(entryMode === "signup" ? "signup" : "signin");
-  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -129,30 +120,14 @@ function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
 
-  const themeApplied = useRef(false);
-
-  useIsomorphicLayoutEffect(() => {
-    if (!themeApplied.current) {
-      themeApplied.current = true;
-      const stored =
-        (localStorage.getItem("nextonlist.theme") as "light" | "dark") ||
-        (localStorage.getItem("tasknest.theme") as "light" | "dark") ||
-        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      setTheme(stored);
-      document.documentElement.classList.toggle("dark", stored === "dark");
-      return;
-    }
-    document.documentElement.classList.toggle("dark", theme === "dark");
-  }, [theme]);
-
-  // Keep overscroll and the document canvas on the same cool surface.
+  // Keep overscroll and the document canvas on the same cool surface as the landing page.
   useEffect(() => {
     const previous = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = theme === "dark" ? "#070f1e" : "#f6f9fe";
+    document.body.style.backgroundColor = "#f7f9fc";
     return () => {
       document.body.style.backgroundColor = previous;
     };
-  }, [theme]);
+  }, []);
 
   // Keep the visible mode in step with footer links such as ?mode=signin.
   useEffect(() => {
@@ -511,6 +486,15 @@ function AuthPage() {
   const emailInvalid = emailTouched && email.trim() !== "" && !validEmail(email);
   const passwordMismatch = confirmPassword.length > 0 && password !== confirmPassword;
   const passwordMatch = confirmPassword.length > 0 && password === confirmPassword;
+  const strength = (() => {
+    if (!password) return 0;
+    let score = 0;
+    if (password.length >= 12) score += 1;
+    if (password.length >= 16) score += 1;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
+    if (/\d/.test(password) && /[^A-Za-z0-9]/.test(password)) score += 1;
+    return Math.min(4, score);
+  })();
 
   const emailHint =
     mode === "signup"
@@ -553,661 +537,742 @@ function AuthPage() {
   ];
 
   return (
-    <div className="auth-cool relative min-h-screen overflow-hidden bg-background text-foreground">
-      {/* Quiet cool-paper field: a dot grid and two soft light sources. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: "radial-gradient(var(--auth-dot) 1px, transparent 1px)",
-          backgroundSize: "26px 26px",
-          maskImage: "radial-gradient(ellipse at 50% 0%, black, transparent 72%)",
-          WebkitMaskImage: "radial-gradient(ellipse at 50% 0%, black, transparent 72%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 right-[-10rem] size-[38rem] rounded-full opacity-70 blur-3xl"
-        style={{
-          backgroundImage: "radial-gradient(circle, var(--auth-glow-blue), transparent 65%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-[-14rem] left-[-12rem] size-[34rem] rounded-full opacity-70 blur-3xl"
-        style={{
-          backgroundImage: "radial-gradient(circle, var(--auth-glow-cyan), transparent 65%)",
-        }}
-      />
+    <div className="site-public min-h-screen bg-background text-foreground">
+      <div className="mx-auto grid min-h-screen w-full max-w-[1360px] lg:grid-cols-[minmax(0,46%)_minmax(0,1fr)]">
+        {/* Brand rail: the mark, the promise, and what the vault means. */}
+        <aside
+          aria-label="About Aasma"
+          className="relative hidden overflow-hidden bg-[#081a33] px-10 py-12 text-white lg:flex lg:flex-col xl:px-14"
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 90% 0%, rgba(8,145,178,0.28), transparent 55%), radial-gradient(circle at 0% 100%, rgba(63,78,145,0.5), transparent 60%)",
+            }}
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-[0.13]"
+            style={{
+              backgroundImage: "radial-gradient(rgba(255,255,255,0.6) 1px, transparent 1px)",
+              backgroundSize: "28px 28px",
+              maskImage: "linear-gradient(180deg, black, transparent 85%)",
+            }}
+          />
 
-      <div className="relative flex min-h-screen flex-col">
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-          <a href="/" className="flex items-center gap-2.5" aria-label="Aasma home">
-            <span className="grid size-9 place-items-center rounded-[11px] bg-primary text-primary-foreground shadow-sm">
-              <AasmaLogo className="size-[18px]" />
-            </span>
-            <span className="font-display text-[20px] font-semibold tracking-[-0.03em]">
-              Aasma<span className="text-[#0891b2]">.</span>
-            </span>
-          </a>
-          <div className="flex items-center gap-1.5">
+          <div className="relative flex flex-1 flex-col">
             <a
               href="/"
-              className="hidden items-center gap-1 rounded-lg px-3 py-2 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:inline-flex"
+              className="inline-flex items-center gap-3 self-start"
+              aria-label="Aasma home"
+            >
+              <AasmaLogo className="size-8 text-white" />
+              <span className="font-display text-[21px] font-semibold tracking-[-0.03em]">
+                Aasma<span className="text-[#67e8f9]">.</span>
+              </span>
+            </a>
+
+            <div className="my-auto max-w-[27rem] py-14">
+              <p className="text-[10.5px] font-semibold tracking-[0.18em] text-[#8aa6c8] uppercase">
+                Local-first tasks
+              </p>
+              <h2 className="mt-4 text-balance font-display text-[2.15rem] leading-[1.08] font-semibold tracking-[-0.035em] xl:text-[2.4rem]">
+                The plan and the list, kept in one place.
+              </h2>
+              <p className="mt-4 max-w-[36ch] text-[13.5px] leading-6 text-[#a9c3e3]">
+                Goals, tasks, timelines and habits — stored in this browser. Sync stays off until
+                you decide otherwise.
+              </p>
+
+              <ol className="mt-10 space-y-6 border-t border-white/10 pt-8">
+                {[
+                  [
+                    "A vault in this browser",
+                    "Your password wraps an encrypted copy of your account. No account server holds it.",
+                  ],
+                  [
+                    "24 words are the backup",
+                    "They restore the account on any device. Aasma keeps no copy and can't reset it.",
+                  ],
+                  [
+                    "Sync only when you pair",
+                    "Paired devices share data through relays. Relays only ever carry ciphertext.",
+                  ],
+                ].map(([title, body], index) => (
+                  <li key={title} className="flex gap-4">
+                    <span
+                      aria-hidden
+                      className="mt-0.5 font-mono text-[11px] tabular-nums text-[#67e8f9]"
+                    >
+                      0{index + 1}
+                    </span>
+                    <div>
+                      <p className="text-[13.5px] font-semibold text-white">{title}</p>
+                      <p className="mt-1 text-[12.5px] leading-5 text-[#8aa6c8]">{body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-[12px] text-[#8aa6c8]">
+              <p className="inline-flex items-center gap-2">
+                <LockKeyhole className="size-3.5 text-[#67e8f9]" />
+                Yours until you pair.
+              </p>
+              <p className="flex items-center gap-2">
+                <a href="/privacy" className="transition-colors hover:text-white">
+                  Privacy
+                </a>
+                <span aria-hidden>·</span>
+                <a href="/terms" className="transition-colors hover:text-white">
+                  Terms
+                </a>
+              </p>
+            </div>
+          </div>
+        </aside>
+
+        <main className="relative flex min-h-screen flex-col">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 hidden lg:block"
+            style={{
+              backgroundImage: "radial-gradient(var(--auth-dot) 1px, transparent 1px)",
+              backgroundSize: "26px 26px",
+              maskImage: "radial-gradient(ellipse at 70% 0%, black, transparent 70%)",
+              WebkitMaskImage: "radial-gradient(ellipse at 70% 0%, black, transparent 70%)",
+            }}
+          />
+
+          <header className="relative flex items-center justify-between px-5 py-4 sm:px-8">
+            <a href="/" className="flex items-center gap-2.5 lg:hidden" aria-label="Aasma home">
+              <AasmaLogo className="size-6 text-[#08101f]" />
+              <span className="font-display text-[19px] font-semibold tracking-[-0.03em]">
+                Aasma<span className="text-primary">.</span>
+              </span>
+            </a>
+            <a
+              href="/"
+              className="hidden items-center gap-1 rounded-lg px-3 py-2 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none lg:inline-flex"
             >
               <ArrowLeft className="size-3.5" />
               Back to site
             </a>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                const next = theme === "dark" ? "light" : "dark";
-                setTheme(next);
-                localStorage.setItem("nextonlist.theme", next);
-              }}
-              aria-label="Toggle theme"
-              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="cursor-pointer text-muted-foreground"
-            >
-              {theme === "dark" ? (
-                <Sun className="size-[18px]" />
-              ) : (
-                <Moon className="size-[18px]" />
-              )}
-            </Button>
-          </div>
-        </header>
+          </header>
 
-        <main className="relative flex-1">
-          <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 pt-2 pb-16 sm:px-8 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-16 lg:pt-10">
-            <div className="mx-auto w-full max-w-[27rem] lg:mx-0">
-              <div className="rounded-[26px] border border-border bg-card p-5 shadow-[0_28px_70px_-46px_rgba(15,23,42,0.45)] sm:p-7 dark:shadow-[0_28px_70px_-40px_rgba(0,0,0,0.8)]">
-                {(mode === "signin" || mode === "signup") && (
-                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/70 p-1">
-                    {(
-                      [
-                        ["signin", "Sign in"],
-                        ["signup", "Create account"],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setMode(id)}
-                        aria-pressed={mode === id}
-                        className={cn(
-                          "cursor-pointer rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-card focus-visible:outline-none",
-                          mode === id
-                            ? "bg-card text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.1)]"
-                            : "text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        {label}
-                      </button>
-                    ))}
+          <div className="relative flex flex-1 items-start justify-center px-5 pt-2 pb-10 sm:px-8 sm:pt-6">
+            <div className="w-full max-w-[27rem]">
+              <div className="rounded-[28px] border border-border bg-card p-5 shadow-[0_1px_0_rgba(20,20,16,0.03),0_30px_70px_-44px_rgba(20,20,16,0.32)] sm:p-7">
+                <div
+                  key={mode}
+                  className="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none"
+                >
+                  {(mode === "signin" || mode === "signup") && (
+                    <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/70 p-1">
+                      {(
+                        [
+                          ["signin", "Sign in"],
+                          ["signup", "Create account"],
+                        ] as const
+                      ).map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setMode(id)}
+                          aria-pressed={mode === id}
+                          className={cn(
+                            "cursor-pointer rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-1 focus-visible:ring-offset-card focus-visible:outline-none",
+                            mode === id
+                              ? "bg-card text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.1)]"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {mode !== "signin" && mode !== "signup" && mode !== "phrase" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        pairChannelRef.current?.close();
+                        setMode("signin");
+                      }}
+                      className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
+                    >
+                      <ArrowLeft className="size-3.5" /> All sign-in options
+                    </button>
+                  )}
+
+                  <div className="mt-6">
+                    <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+                      {eyebrow}
+                    </p>
+                    <h1 className="mt-2.5 text-balance font-display text-[2rem] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[2.35rem]">
+                      {heading}
+                    </h1>
+                    <p className="mt-3 text-[13.5px] leading-6 text-muted-foreground">
+                      {subheading}
+                    </p>
                   </div>
-                )}
 
-                {mode !== "signin" && mode !== "signup" && mode !== "phrase" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      pairChannelRef.current?.close();
-                      setMode("signin");
-                    }}
-                    className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
-                  >
-                    <ArrowLeft className="size-3.5" /> All sign-in options
-                  </button>
-                )}
-
-                <div className="mt-6">
-                  <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
-                    {eyebrow}
-                  </p>
-                  <h1 className="mt-2.5 text-balance font-display text-[2rem] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[2.35rem]">
-                    {heading}
-                  </h1>
-                  <p className="mt-3 text-[13.5px] leading-6 text-muted-foreground">{subheading}</p>
-                </div>
-
-                {mode === "pair" ? (
-                  <div className="mt-6 grid gap-4">
-                    {pairStep === "invite" && (
-                      <>
-                        <div className="rounded-xl border border-border bg-background p-4">
-                          <div className="flex items-start gap-3">
-                            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                              <ScanLine className="size-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="text-[13px] font-medium">
-                                Scan the invite from your other device
-                              </p>
-                              <p className={cn("mt-0.5", hintClass)}>
-                                Open Settings → Add device there, then point your camera here.
-                              </p>
+                  {mode === "pair" ? (
+                    <div className="mt-6 grid gap-4">
+                      {pairStep === "invite" && (
+                        <>
+                          <div className="rounded-xl border border-border bg-background p-4">
+                            <div className="flex items-start gap-3">
+                              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                                <ScanLine className="size-4" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-[13px] font-medium">
+                                  Scan the invite from your other device
+                                </p>
+                                <p className={cn("mt-0.5", hintClass)}>
+                                  Open Settings → Add device there, then point your camera here.
+                                </p>
+                              </div>
                             </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="mt-3 h-10 w-full cursor-pointer rounded-xl"
+                              onClick={scanQr}
+                            >
+                              <ScanLine className="size-4" /> Scan QR code
+                            </Button>
+                          </div>
+                          {scanning && (
+                            <video
+                              ref={videoRef}
+                              className="w-full rounded-xl border border-border bg-black"
+                              playsInline
+                              muted
+                              aria-label="Camera preview for scanning the pairing QR code"
+                            />
+                          )}
+                          <div className="grid gap-2">
+                            <Label className={fieldLabel} htmlFor="invite-code">
+                              Or paste the invite code
+                            </Label>
+                            <Textarea
+                              id="invite-code"
+                              value={inviteText}
+                              onChange={(e) => setInviteText(e.target.value)}
+                              className={cn(
+                                textareaClass,
+                                "min-h-24 font-mono text-[12px] break-all",
+                              )}
+                              placeholder="Paste the code from your other device"
+                            />
                           </div>
                           <Button
                             type="button"
-                            variant="outline"
-                            className="mt-3 h-10 w-full cursor-pointer rounded-xl"
-                            onClick={scanQr}
+                            className="h-11 w-full cursor-pointer gap-2 rounded-xl text-[14px] font-semibold"
+                            disabled={!inviteText.trim()}
+                            onClick={() => void startPairing(inviteText)}
                           >
-                            <ScanLine className="size-4" /> Scan QR code
+                            Continue pairing
+                            <ArrowRight className="size-4" />
                           </Button>
-                        </div>
-                        {scanning && (
-                          <video
-                            ref={videoRef}
-                            className="w-full rounded-xl border border-border bg-black"
-                            playsInline
-                            muted
-                            aria-label="Camera preview for scanning the pairing QR code"
-                          />
-                        )}
-                        <div className="grid gap-2">
-                          <Label className={fieldLabel} htmlFor="invite-code">
-                            Or paste the invite code
-                          </Label>
-                          <Textarea
-                            id="invite-code"
-                            value={inviteText}
-                            onChange={(e) => setInviteText(e.target.value)}
-                            className={cn(
-                              textareaClass,
-                              "min-h-24 font-mono text-[12px] break-all",
-                            )}
-                            placeholder="Paste the code from your other device"
-                          />
-                        </div>
-                        <Button
-                          type="button"
-                          className="h-11 w-full cursor-pointer gap-2 rounded-xl text-[14px] font-semibold"
-                          disabled={!inviteText.trim()}
-                          onClick={() => void startPairing(inviteText)}
-                        >
-                          Continue pairing
-                          <ArrowRight className="size-4" />
-                        </Button>
-                      </>
-                    )}
+                        </>
+                      )}
 
-                    {pairStep === "waiting" && (
-                      <>
-                        <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3.5">
-                          <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-primary" />
+                      {pairStep === "waiting" && (
+                        <>
+                          <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3.5">
+                            <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-primary" />
+                            <p className="text-[13px] leading-6 text-muted-foreground">
+                              {pairStatus || "Waiting for your other device…"}
+                            </p>
+                          </div>
+                          <div className="grid gap-2">
+                            <Label className={fieldLabel} htmlFor="answer-code">
+                              If the relay stalls, paste the answer code from your other device
+                            </Label>
+                            <Textarea
+                              id="answer-code"
+                              value={answerText}
+                              onChange={(e) => setAnswerText(e.target.value)}
+                              className={cn(
+                                textareaClass,
+                                "min-h-16 font-mono text-[12px] break-all",
+                              )}
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="w-fit cursor-pointer rounded-xl"
+                              onClick={async () => {
+                                try {
+                                  await pairChannelRef.current?.acceptAnswer(answerText.trim());
+                                  setPairStatus("Answer accepted — connecting…");
+                                } catch (err) {
+                                  toast.error(
+                                    err instanceof Error ? err.message : "Invalid answer code",
+                                  );
+                                }
+                              }}
+                            >
+                              Use answer code
+                            </Button>
+                          </div>
+                        </>
+                      )}
+
+                      {pairStep === "password" && (
+                        <>
                           <p className="text-[13px] leading-6 text-muted-foreground">
-                            {pairStatus || "Waiting for your other device…"}
+                            Your other device approved this one and sent your account securely.
+                            Choose a password and email label for this device.
                           </p>
-                        </div>
-                        <div className="grid gap-2">
-                          <Label className={fieldLabel} htmlFor="answer-code">
-                            If the relay stalls, paste the answer code from your other device
-                          </Label>
-                          <Textarea
-                            id="answer-code"
-                            value={answerText}
-                            onChange={(e) => setAnswerText(e.target.value)}
-                            className={cn(
-                              textareaClass,
-                              "min-h-16 font-mono text-[12px] break-all",
-                            )}
-                          />
+                          <div className="grid gap-2">
+                            <Label className={fieldLabel} htmlFor="pair-email">
+                              Email
+                            </Label>
+                            <Input
+                              id="pair-email"
+                              type="email"
+                              value={email}
+                              onChange={(e) => setEmail(e.target.value)}
+                              placeholder="you@example.com"
+                              autoComplete="email"
+                              className={inputClass}
+                            />
+                          </div>
+                          <div className="grid gap-2">
+                            <Label className={fieldLabel} htmlFor="pair-pass">
+                              Password for this device
+                            </Label>
+                            <Input
+                              id="pair-pass"
+                              type="password"
+                              value={pairPassword}
+                              onChange={(e) => setPairPassword(e.target.value)}
+                              autoComplete="new-password"
+                              className={inputClass}
+                              placeholder="At least 12 characters"
+                            />
+                          </div>
+                          <div className="grid gap-2">
+                            <Label className={fieldLabel} htmlFor="pair-confirm">
+                              Confirm password
+                            </Label>
+                            <Input
+                              id="pair-confirm"
+                              type="password"
+                              value={pairConfirm}
+                              onChange={(e) => setPairConfirm(e.target.value)}
+                              autoComplete="new-password"
+                              className={inputClass}
+                              placeholder="••••••••"
+                            />
+                          </div>
                           <Button
                             type="button"
-                            variant="outline"
-                            className="w-fit cursor-pointer rounded-xl"
+                            className="h-11 w-full cursor-pointer gap-2 rounded-xl text-[14px] font-semibold"
+                            onClick={() => void finishPairing()}
+                          >
+                            Finish pairing
+                            <ArrowRight className="size-4" />
+                          </Button>
+                        </>
+                      )}
+
+                      <p className="text-[12px] leading-5 text-muted-foreground">
+                        No QR? Restore with your recovery phrase instead. The phrase is never sent
+                        during pairing — only an encrypted copy of your account key for this device
+                        is transferred after you approve on the existing device.
+                      </p>
+                    </div>
+                  ) : mode === "phrase" ? (
+                    <div className="mt-6 grid gap-5">
+                      <div className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
+                        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <p className="text-[13px] leading-6 text-amber-950/90 dark:text-amber-100">
+                          Write these 24 words down somewhere safe and offline. Anyone with them can
+                          restore your account. Aasma has no copy and can't recover it for you.
+                        </p>
+                      </div>
+
+                      <div className="overflow-hidden rounded-xl border border-border bg-background">
+                        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+                          <span className={sectionLabel}>Recovery phrase</span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 gap-1.5 px-2 text-[12px]"
                             onClick={async () => {
                               try {
-                                await pairChannelRef.current?.acceptAnswer(answerText.trim());
-                                setPairStatus("Answer accepted — connecting…");
-                              } catch (err) {
+                                await navigator.clipboard.writeText(phrase);
+                                toast.success("Recovery phrase copied");
+                              } catch {
                                 toast.error(
-                                  err instanceof Error ? err.message : "Invalid answer code",
+                                  "Copy failed — select the words and copy them manually",
                                 );
                               }
                             }}
                           >
-                            Use answer code
+                            <Copy className="size-3.5" />
+                            Copy
                           </Button>
                         </div>
-                      </>
-                    )}
+                        <ol className="grid select-all grid-cols-2 gap-x-5 gap-y-1.5 p-4 font-mono text-[13px] sm:grid-cols-3">
+                          {phrase.split(/\s+/).map((word, i) => (
+                            <li key={`${word}-${i}`} className="flex items-baseline gap-2">
+                              <span className="w-4 text-right text-[10px] tabular-nums text-muted-foreground">
+                                {i + 1}
+                              </span>
+                              <span>{word}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
 
-                    {pairStep === "password" && (
-                      <>
-                        <p className="text-[13px] leading-6 text-muted-foreground">
-                          Your other device approved this one and sent your account securely. Choose
-                          a password and email label for this device.
-                        </p>
+                      <label
+                        htmlFor="saved-phrase"
+                        className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card p-3.5 text-[13px] leading-5 text-muted-foreground transition-colors duration-150 hover:bg-muted/50"
+                      >
+                        <Checkbox
+                          id="saved-phrase"
+                          className="mt-0.5 h-[18px] w-[18px] rounded-[5px]"
+                          checked={savedPhrase}
+                          onCheckedChange={(v) => setSavedPhrase(v === true)}
+                        />
+                        I've saved my recovery phrase somewhere safe.
+                      </label>
+
+                      <Button
+                        type="button"
+                        disabled={!savedPhrase || busy}
+                        className="group h-11 w-full gap-2 rounded-xl text-[14px] font-semibold"
+                        onClick={async () => {
+                          setBusy(true);
+                          try {
+                            const user = currentUser();
+                            if (user) await enterApp(user);
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      >
+                        Continue to Aasma
+                        <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                      </Button>
+
+                      <p className="text-[12px] leading-5 text-muted-foreground">
+                        Forgot your password later? Restore with this phrase on any device and set a
+                        new password. Without the phrase and without an unlocked device, the account
+                        can't be recovered.
+                      </p>
+                    </div>
+                  ) : (
+                    <form className="mt-6 grid gap-5" onSubmit={submit}>
+                      {mode === "signup" && (
                         <div className="grid gap-2">
-                          <Label className={fieldLabel} htmlFor="pair-email">
-                            Email
+                          <Label className={fieldLabel} htmlFor="name">
+                            Name{" "}
+                            <span className="font-normal text-muted-foreground">(optional)</span>
                           </Label>
                           <Input
-                            id="pair-email"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@example.com"
-                            autoComplete="email"
+                            id="name"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Alex"
+                            autoComplete="name"
                             className={inputClass}
                           />
                         </div>
+                      )}
+
+                      <div className="grid gap-2">
+                        <Label className={fieldLabel} htmlFor="email">
+                          Email
+                        </Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          onBlur={() => setEmailTouched(true)}
+                          aria-invalid={emailInvalid}
+                          aria-describedby={emailInvalid ? "email-error" : "email-hint"}
+                          placeholder="you@example.com"
+                          autoComplete="email"
+                          className={cn(
+                            inputClass,
+                            emailInvalid && "border-destructive focus-visible:border-destructive",
+                          )}
+                        />
+                        {emailInvalid ? (
+                          <p id="email-error" className="text-[12px] leading-5 text-destructive">
+                            Add a complete email, like you@example.com.
+                          </p>
+                        ) : (
+                          <p id="email-hint" className={hintClass}>
+                            {emailHint}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-1">
+                        <span className={sectionLabel}>Security</span>
+                        <span className="h-px flex-1 bg-border" />
+                      </div>
+
+                      {mode === "restore" && (
                         <div className="grid gap-2">
-                          <Label className={fieldLabel} htmlFor="pair-pass">
-                            Password for this device
+                          <Label className={fieldLabel} htmlFor="phrase">
+                            Recovery phrase
                           </Label>
-                          <Input
-                            id="pair-pass"
-                            type="password"
-                            value={pairPassword}
-                            onChange={(e) => setPairPassword(e.target.value)}
-                            autoComplete="new-password"
-                            className={inputClass}
-                            placeholder="At least 12 characters"
+                          <Textarea
+                            id="phrase"
+                            required
+                            value={phrase}
+                            onChange={(e) => setPhrase(e.target.value)}
+                            placeholder="word1 word2 … word24"
+                            className={cn(textareaClass, "min-h-24 font-mono text-[13px]")}
+                            autoComplete="off"
+                            spellCheck={false}
                           />
+                          <p className={hintClass}>All 24 words, separated by spaces.</p>
                         </div>
+                      )}
+
+                      <div className="grid gap-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <Label className={fieldLabel} htmlFor="password">
+                            {mode === "restore"
+                              ? "New password"
+                              : mode === "catchphrase"
+                                ? "Catchphrase"
+                                : "Password"}
+                          </Label>
+                          {mode === "signin" && (
+                            <button
+                              type="button"
+                              className="cursor-pointer rounded text-[12px] font-medium text-primary transition-colors duration-150 hover:text-primary/80 hover:underline focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
+                              onClick={() => setMode("restore")}
+                            >
+                              Forgot password?
+                            </button>
+                          )}
+                        </div>
+                        <div className="relative">
+                          <Input
+                            id="password"
+                            className={cn(inputClass, "pr-11")}
+                            type={showPassword ? "text" : "password"}
+                            required
+                            minLength={mode === "catchphrase" ? 8 : mode === "signin" ? 1 : 12}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="••••••••"
+                            autoComplete={
+                              mode === "catchphrase"
+                                ? "off"
+                                : mode === "signin"
+                                  ? "current-password"
+                                  : "new-password"
+                            }
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((v) => !v)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            aria-pressed={showPassword}
+                            className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
+                          >
+                            {showPassword ? (
+                              <EyeOff className="size-4" />
+                            ) : (
+                              <Eye className="size-4" />
+                            )}
+                          </button>
+                        </div>
+                        {mode === "catchphrase" && (
+                          <p className={hintClass}>
+                            At least 8 characters. This unlocks this device only; a new device still
+                            needs your 24-word recovery phrase.
+                          </p>
+                        )}
+                        {(mode === "signup" || mode === "restore") && (
+                          <div className="mt-1">
+                            <div className="flex gap-1" aria-hidden="true">
+                              {[0, 1, 2, 3].map((step) => (
+                                <span
+                                  key={step}
+                                  className={cn(
+                                    "h-1 flex-1 rounded-full transition-colors duration-300",
+                                    step < strength ? STRENGTH_TONE[strength - 1] : "bg-border",
+                                  )}
+                                />
+                              ))}
+                            </div>
+                            <p
+                              aria-live="polite"
+                              className={cn(
+                                "mt-1.5 text-[12px] transition-colors duration-150",
+                                strength >= 3 ? "text-success" : "text-muted-foreground",
+                              )}
+                            >
+                              {password.length === 0
+                                ? "Use at least 12 characters."
+                                : `${STRENGTH_LABEL[strength]} · ${password.length} characters`}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {(mode === "signup" || mode === "restore") && (
                         <div className="grid gap-2">
-                          <Label className={fieldLabel} htmlFor="pair-confirm">
+                          <Label className={fieldLabel} htmlFor="confirm">
                             Confirm password
                           </Label>
                           <Input
-                            id="pair-confirm"
+                            id="confirm"
                             type="password"
-                            value={pairConfirm}
-                            onChange={(e) => setPairConfirm(e.target.value)}
-                            autoComplete="new-password"
-                            className={inputClass}
+                            required
+                            minLength={12}
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
                             placeholder="••••••••"
-                          />
-                        </div>
-                        <Button
-                          type="button"
-                          className="h-11 w-full cursor-pointer gap-2 rounded-xl text-[14px] font-semibold"
-                          onClick={() => void finishPairing()}
-                        >
-                          Finish pairing
-                          <ArrowRight className="size-4" />
-                        </Button>
-                      </>
-                    )}
-
-                    <p className="text-[12px] leading-5 text-muted-foreground">
-                      No QR? Restore with your recovery phrase instead. The phrase is never sent
-                      during pairing — only an encrypted copy of your account key for this device is
-                      transferred after you approve on the existing device.
-                    </p>
-                  </div>
-                ) : mode === "phrase" ? (
-                  <div className="mt-6 grid gap-5">
-                    <div className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
-                      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                      <p className="text-[13px] leading-6 text-amber-950/90 dark:text-amber-100">
-                        Write these 24 words down somewhere safe and offline. Anyone with them can
-                        restore your account. Aasma has no copy and can't recover it for you.
-                      </p>
-                    </div>
-
-                    <div className="overflow-hidden rounded-xl border border-border bg-background">
-                      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
-                        <span className={sectionLabel}>Recovery phrase</span>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          className="h-8 gap-1.5 px-2 text-[12px]"
-                          onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(phrase);
-                              toast.success("Recovery phrase copied");
-                            } catch {
-                              toast.error("Copy failed — select the words and copy them manually");
+                            autoComplete="new-password"
+                            aria-invalid={passwordMismatch}
+                            aria-describedby={
+                              passwordMismatch
+                                ? "confirm-error"
+                                : passwordMatch
+                                  ? "confirm-ok"
+                                  : undefined
                             }
-                          }}
-                        >
-                          <Copy className="size-3.5" />
-                          Copy
-                        </Button>
-                      </div>
-                      <ol className="grid select-all grid-cols-2 gap-x-5 gap-y-1.5 p-4 font-mono text-[13px] sm:grid-cols-3">
-                        {phrase.split(/\s+/).map((word, i) => (
-                          <li key={`${word}-${i}`} className="flex items-baseline gap-2">
-                            <span className="w-4 text-right text-[10px] tabular-nums text-muted-foreground">
-                              {i + 1}
-                            </span>
-                            <span>{word}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-
-                    <label
-                      htmlFor="saved-phrase"
-                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card p-3.5 text-[13px] leading-5 text-muted-foreground transition-colors duration-150 hover:bg-muted/50"
-                    >
-                      <Checkbox
-                        id="saved-phrase"
-                        className="mt-0.5 h-[18px] w-[18px] rounded-[5px]"
-                        checked={savedPhrase}
-                        onCheckedChange={(v) => setSavedPhrase(v === true)}
-                      />
-                      I've saved my recovery phrase somewhere safe.
-                    </label>
-
-                    <Button
-                      type="button"
-                      disabled={!savedPhrase || busy}
-                      className="group h-11 w-full gap-2 rounded-xl text-[14px] font-semibold"
-                      onClick={async () => {
-                        setBusy(true);
-                        try {
-                          const user = currentUser();
-                          if (user) await enterApp(user);
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      Continue to Aasma
-                      <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-                    </Button>
-
-                    <p className="text-[12px] leading-5 text-muted-foreground">
-                      Forgot your password later? Restore with this phrase on any device and set a
-                      new password. Without the phrase and without an unlocked device, the account
-                      can't be recovered.
-                    </p>
-                  </div>
-                ) : (
-                  <form className="mt-6 grid gap-5" onSubmit={submit}>
-                    {mode === "signup" && (
-                      <div className="grid gap-2">
-                        <Label className={fieldLabel} htmlFor="name">
-                          Name <span className="font-normal text-muted-foreground">(optional)</span>
-                        </Label>
-                        <Input
-                          id="name"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="Alex"
-                          autoComplete="name"
-                          className={inputClass}
-                        />
-                      </div>
-                    )}
-
-                    <div className="grid gap-2">
-                      <Label className={fieldLabel} htmlFor="email">
-                        Email
-                      </Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        onBlur={() => setEmailTouched(true)}
-                        aria-invalid={emailInvalid}
-                        aria-describedby={emailInvalid ? "email-error" : "email-hint"}
-                        placeholder="you@example.com"
-                        autoComplete="email"
-                        className={cn(
-                          inputClass,
-                          emailInvalid && "border-destructive focus-visible:border-destructive",
-                        )}
-                      />
-                      {emailInvalid ? (
-                        <p id="email-error" className="text-[12px] leading-5 text-destructive">
-                          Add a complete email, like you@example.com.
-                        </p>
-                      ) : (
-                        <p id="email-hint" className={hintClass}>
-                          {emailHint}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-3 pt-1">
-                      <span className={sectionLabel}>Security</span>
-                      <span className="h-px flex-1 bg-border" />
-                    </div>
-
-                    {mode === "restore" && (
-                      <div className="grid gap-2">
-                        <Label className={fieldLabel} htmlFor="phrase">
-                          Recovery phrase
-                        </Label>
-                        <Textarea
-                          id="phrase"
-                          required
-                          value={phrase}
-                          onChange={(e) => setPhrase(e.target.value)}
-                          placeholder="word1 word2 … word24"
-                          className={cn(textareaClass, "min-h-24 font-mono text-[13px]")}
-                          autoComplete="off"
-                          spellCheck={false}
-                        />
-                        <p className={hintClass}>All 24 words, separated by spaces.</p>
-                      </div>
-                    )}
-
-                    <div className="grid gap-2">
-                      <div className="flex items-center justify-between gap-3">
-                        <Label className={fieldLabel} htmlFor="password">
-                          {mode === "restore"
-                            ? "New password"
-                            : mode === "catchphrase"
-                              ? "Catchphrase"
-                              : "Password"}
-                        </Label>
-                        {mode === "signin" && (
-                          <button
-                            type="button"
-                            className="cursor-pointer rounded text-[12px] font-medium text-primary transition-colors duration-150 hover:text-primary/80 hover:underline focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
-                            onClick={() => setMode("restore")}
-                          >
-                            Forgot password?
-                          </button>
-                        )}
-                      </div>
-                      <div className="relative">
-                        <Input
-                          id="password"
-                          className={cn(inputClass, "pr-11")}
-                          type={showPassword ? "text" : "password"}
-                          required
-                          minLength={mode === "catchphrase" ? 8 : mode === "signin" ? 1 : 12}
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="••••••••"
-                          autoComplete={
-                            mode === "catchphrase"
-                              ? "off"
-                              : mode === "signin"
-                                ? "current-password"
-                                : "new-password"
-                          }
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((v) => !v)}
-                          aria-label={showPassword ? "Hide password" : "Show password"}
-                          aria-pressed={showPassword}
-                          className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="size-4" />
-                          ) : (
-                            <Eye className="size-4" />
-                          )}
-                        </button>
-                      </div>
-                      {mode === "catchphrase" && (
-                        <p className={hintClass}>
-                          At least 8 characters. This unlocks this device only; a new device still
-                          needs your 24-word recovery phrase.
-                        </p>
-                      )}
-                      {mode === "signup" && (
-                        <p
-                          className={cn(
-                            "flex items-center gap-1.5 text-[12px] transition-colors duration-150",
-                            password.length >= 12 ? "text-success" : "text-muted-foreground",
-                          )}
-                        >
-                          <Check className="size-3.5" />
-                          Use at least 12 characters.
-                        </p>
-                      )}
-                      {mode === "restore" && (
-                        <p className={hintClass}>Use at least 12 characters.</p>
-                      )}
-                    </div>
-
-                    {(mode === "signup" || mode === "restore") && (
-                      <div className="grid gap-2">
-                        <Label className={fieldLabel} htmlFor="confirm">
-                          Confirm password
-                        </Label>
-                        <Input
-                          id="confirm"
-                          type="password"
-                          required
-                          minLength={12}
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="••••••••"
-                          autoComplete="new-password"
-                          aria-invalid={passwordMismatch}
-                          aria-describedby={
-                            passwordMismatch
-                              ? "confirm-error"
-                              : passwordMatch
-                                ? "confirm-ok"
-                                : undefined
-                          }
-                          className={cn(
-                            inputClass,
-                            passwordMismatch &&
-                              "border-destructive focus-visible:border-destructive",
-                          )}
-                        />
-                        {passwordMismatch && (
-                          <p id="confirm-error" className="text-[12px] text-destructive">
-                            Passwords don't match yet.
-                          </p>
-                        )}
-                        {passwordMatch && (
-                          <p
-                            id="confirm-ok"
-                            className="flex items-center gap-1.5 text-[12px] text-success"
-                          >
-                            <Check className="size-3.5" /> Passwords match.
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    {mode === "signup" && (
-                      <details className="group rounded-xl border border-border bg-background">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-                          <span className="flex items-center gap-2">
-                            <KeyRound className="size-4 text-primary" />
-                            Quick-unlock catchphrase
-                            <span className="font-normal text-muted-foreground">optional</span>
-                          </span>
-                          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180" />
-                        </summary>
-                        <div className="grid gap-2 border-t border-border px-3.5 py-3">
-                          <Label className={fieldLabel} htmlFor="signup-catchphrase">
-                            Catchphrase
-                          </Label>
-                          <Input
-                            id="signup-catchphrase"
-                            type="password"
-                            minLength={8}
-                            value={signupCatchphrase}
-                            onChange={(e) => setSignupCatchphrase(e.target.value)}
-                            placeholder="8+ characters"
-                            autoComplete="off"
-                            className={inputClass}
+                            className={cn(
+                              inputClass,
+                              passwordMismatch &&
+                                "border-destructive focus-visible:border-destructive",
+                            )}
                           />
-                          <p className={hintClass}>
-                            Unlocks this device only. Your 24 words are still the way to restore on
-                            a new device.
-                          </p>
+                          {passwordMismatch && (
+                            <p id="confirm-error" className="text-[12px] text-destructive">
+                              Passwords don't match yet.
+                            </p>
+                          )}
+                          {passwordMatch && (
+                            <p
+                              id="confirm-ok"
+                              className="flex items-center gap-1.5 text-[12px] text-success"
+                            >
+                              <Check className="size-3.5" /> Passwords match.
+                            </p>
+                          )}
                         </div>
-                      </details>
-                    )}
-
-                    {mode === "signup" && (
-                      <label
-                        className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-3.5 text-[13px] leading-5 text-muted-foreground transition-colors duration-150 hover:bg-muted/50"
-                        htmlFor="agree-terms"
-                      >
-                        <Checkbox
-                          id="agree-terms"
-                          className="mt-0.5 h-[18px] w-[18px] rounded-[5px]"
-                          checked={agreeTerms}
-                          onCheckedChange={(v) => setAgreeTerms(v === true)}
-                        />
-                        <span>
-                          I agree to the{" "}
-                          <a
-                            className="font-medium text-primary underline underline-offset-2"
-                            href="/terms"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Terms of Service
-                          </a>{" "}
-                          and{" "}
-                          <a
-                            className="font-medium text-primary underline underline-offset-2"
-                            href="/privacy"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Privacy Policy
-                          </a>
-                          .
-                        </span>
-                      </label>
-                    )}
-
-                    <Button
-                      type="submit"
-                      disabled={busy || (mode === "signup" && !agreeTerms)}
-                      className="group h-11 w-full gap-2 rounded-xl text-[14px] font-semibold"
-                    >
-                      {busy ? (
-                        <>
-                          <Loader2 className="size-4 animate-spin" />
-                          {mode === "signin" || mode === "catchphrase"
-                            ? "Unlocking…"
-                            : mode === "signup"
-                              ? "Creating…"
-                              : "Restoring…"}
-                        </>
-                      ) : (
-                        <>
-                          {mode === "catchphrase"
-                            ? "Unlock with catchphrase"
-                            : mode === "signin"
-                              ? "Unlock"
-                              : mode === "signup"
-                                ? "Create account"
-                                : "Restore account"}
-                          <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-                        </>
                       )}
-                    </Button>
-                  </form>
-                )}
+
+                      {mode === "signup" && (
+                        <details className="group rounded-xl border border-border bg-background">
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                            <span className="flex items-center gap-2">
+                              <KeyRound className="size-4 text-primary" />
+                              Quick-unlock catchphrase
+                              <span className="font-normal text-muted-foreground">optional</span>
+                            </span>
+                            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180" />
+                          </summary>
+                          <div className="grid gap-2 border-t border-border px-3.5 py-3">
+                            <Label className={fieldLabel} htmlFor="signup-catchphrase">
+                              Catchphrase
+                            </Label>
+                            <Input
+                              id="signup-catchphrase"
+                              type="password"
+                              minLength={8}
+                              value={signupCatchphrase}
+                              onChange={(e) => setSignupCatchphrase(e.target.value)}
+                              placeholder="8+ characters"
+                              autoComplete="off"
+                              className={inputClass}
+                            />
+                            <p className={hintClass}>
+                              Unlocks this device only. Your 24 words are still the way to restore
+                              on a new device.
+                            </p>
+                          </div>
+                        </details>
+                      )}
+
+                      {mode === "signup" && (
+                        <label
+                          className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-3.5 text-[13px] leading-5 text-muted-foreground transition-colors duration-150 hover:bg-muted/50"
+                          htmlFor="agree-terms"
+                        >
+                          <Checkbox
+                            id="agree-terms"
+                            className="mt-0.5 h-[18px] w-[18px] rounded-[5px]"
+                            checked={agreeTerms}
+                            onCheckedChange={(v) => setAgreeTerms(v === true)}
+                          />
+                          <span>
+                            I agree to the{" "}
+                            <a
+                              className="font-medium text-primary underline underline-offset-2"
+                              href="/terms"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Terms of Service
+                            </a>{" "}
+                            and{" "}
+                            <a
+                              className="font-medium text-primary underline underline-offset-2"
+                              href="/privacy"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Privacy Policy
+                            </a>
+                            .
+                          </span>
+                        </label>
+                      )}
+
+                      <Button
+                        type="submit"
+                        disabled={busy || (mode === "signup" && !agreeTerms)}
+                        className="group h-11 w-full gap-2 rounded-xl text-[14px] font-semibold"
+                      >
+                        {busy ? (
+                          <>
+                            <Loader2 className="size-4 animate-spin" />
+                            {mode === "signin" || mode === "catchphrase"
+                              ? "Unlocking…"
+                              : mode === "signup"
+                                ? "Creating…"
+                                : "Restoring…"}
+                          </>
+                        ) : (
+                          <>
+                            {mode === "catchphrase"
+                              ? "Unlock with catchphrase"
+                              : mode === "signin"
+                                ? "Unlock"
+                                : mode === "signup"
+                                  ? "Create account"
+                                  : "Restore account"}
+                            <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                          </>
+                        )}
+                      </Button>
+                    </form>
+                  )}
+                </div>
               </div>
 
               {mode === "signin" && (
@@ -1244,106 +1309,24 @@ function AuthPage() {
                 </section>
               )}
             </div>
-
-            <aside className="relative hidden lg:block" aria-label="About your vault">
-              <div className="sticky top-10 overflow-hidden rounded-[28px] border border-[#173a63] bg-[#081a33] p-7 text-white shadow-[0_40px_90px_-50px_rgba(8,26,51,0.8)]">
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(circle at 88% 0%, rgba(8,145,178,0.30), transparent 55%), radial-gradient(circle at 0% 100%, rgba(37,99,235,0.35), transparent 60%)",
-                  }}
-                />
-                <div className="relative">
-                  <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[10.5px] font-semibold tracking-[0.16em] text-[#a9c3e3] uppercase">
-                    <LockKeyhole className="size-3.5" /> On this device
-                  </p>
-                  <h2 className="mt-5 font-display text-[1.6rem] leading-[1.15] font-semibold tracking-[-0.03em]">
-                    Your account lives in this browser.
-                  </h2>
-                  <p className="mt-3 text-[13.5px] leading-6 text-[#a9c3e3]">
-                    No account server and no central database. Sync stays off until you pair a
-                    device, and the relay only ever carries ciphertext.
-                  </p>
-
-                  <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.045] p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[12.5px] font-semibold">Local vault</p>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-emerald-300 uppercase">
-                        <span className="size-1.5 rounded-full bg-emerald-400" /> Encrypted
-                      </span>
-                    </div>
-                    <dl className="mt-3 grid gap-2 text-[12px]">
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="text-[#8aa6c8]">Stored</dt>
-                        <dd className="font-medium text-white">In this browser</dd>
-                      </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="text-[#8aa6c8]">Sync</dt>
-                        <dd className="font-medium text-white">Off until you pair</dd>
-                      </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="text-[#8aa6c8]">Quick unlock</dt>
-                        <dd className="font-medium text-white">
-                          {hasCatch ? "Catchphrase set" : "Not set"}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <div className="my-4 h-px bg-white/10" />
-                    <p className="text-[10px] font-semibold tracking-[0.16em] text-[#8aa6c8] uppercase">
-                      Recovery phrase
-                    </p>
-                    <ol
-                      aria-hidden
-                      className="mt-2 grid grid-cols-3 gap-x-3 gap-y-1 font-mono text-[11px] text-[#a9c3e3]"
-                    >
-                      {Array.from({ length: 24 }, (_, i) => (
-                        <li key={i} className="flex items-center gap-1.5">
-                          <span className="w-3 text-right text-[9px] tabular-nums opacity-50">
-                            {i + 1}
-                          </span>
-                          <span className="tracking-[0.15em]">••••</span>
-                        </li>
-                      ))}
-                    </ol>
-                    <p className="mt-3 text-[11px] leading-4 text-[#8aa6c8]">
-                      A redacted preview. The 24 words appear once, when you create the account.
-                    </p>
-                  </div>
-
-                  <ul className="mt-5 grid gap-2.5 text-[12px] leading-5 text-[#a9c3e3]">
-                    <li className="flex items-start gap-2.5">
-                      <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#67e8f9]" />
-                      The 24 words are the only way back in on a new device.
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <KeyRound className="mt-0.5 size-3.5 shrink-0 text-[#67e8f9]" />
-                      Aasma can't reset your password for you.
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </aside>
           </div>
-        </main>
 
-        <footer className="relative mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 pb-8 text-[12px] text-muted-foreground sm:px-8">
-          <p className="flex items-center gap-1.5">
-            <ShieldCheck className="size-3.5" />
-            Nothing leaves this device unless you sync it.
-          </p>
-          <p className="flex items-center gap-2">
-            <a href="/terms" className="transition-colors duration-150 hover:text-foreground">
-              Terms
-            </a>
-            <span aria-hidden>·</span>
-            <a href="/privacy" className="transition-colors duration-150 hover:text-foreground">
-              Privacy
-            </a>
-          </p>
-        </footer>
+          <footer className="relative mx-auto flex w-full max-w-xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 pb-8 text-[12px] text-muted-foreground sm:px-8">
+            <p className="flex items-center gap-1.5">
+              <ShieldCheck className="size-3.5" />
+              Nothing leaves this device unless you sync it.
+            </p>
+            <p className="flex items-center gap-2">
+              <a href="/terms" className="transition-colors duration-150 hover:text-foreground">
+                Terms
+              </a>
+              <span aria-hidden>·</span>
+              <a href="/privacy" className="transition-colors duration-150 hover:text-foreground">
+                Privacy
+              </a>
+            </p>
+          </footer>
+        </main>
       </div>
     </div>
   );
