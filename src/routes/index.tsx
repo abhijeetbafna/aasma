@@ -829,22 +829,34 @@ function Landing() {
     }, 1100);
   };
 
+  // The current section is the last one whose top edge passed the reading line.
+  // At the top of the page no section has passed it, so no link is active.
   useEffect(() => {
-    const els = NAV_LINKS.map((l) => document.getElementById(l.href.slice(1))).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    if (!els.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActiveSection(visible[0].target.id);
-      },
-      { rootMargin: "-20% 0px -55% 0px", threshold: [0, 0.2, 0.5] },
-    );
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const ids = NAV_LINKS.map((l) => l.href.slice(1));
+    const update = () => {
+      let current = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 140) current = id;
+      }
+      setActiveSection(current);
+    };
+    update();
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   // Slide the white pill under the section link that is in view.
@@ -863,11 +875,14 @@ function Landing() {
     update();
     const frame = requestAnimationFrame(update);
     const settle = window.setTimeout(update, 400);
-    window.addEventListener("resize", update);
+    const fonts = document.fonts?.ready.then(update);
+    const observer = new ResizeObserver(update);
+    if (navRef.current) observer.observe(navRef.current);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
-      window.removeEventListener("resize", update);
+      void fonts;
+      observer.disconnect();
     };
   }, [activeSection]);
 
