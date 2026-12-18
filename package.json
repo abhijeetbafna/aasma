@@ -45,7 +45,7 @@
     "@radix-ui/react-switch": "^1.2.6",
     "@radix-ui/react-tabs": "^1.1.13",
     "@radix-ui/react-toggle": "^1.1.10",
-    "@radix-ui/react-toggle-group": "^1.1.11",
+    "@radix-ui/react-toggle-group": "^1.2.4",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@scure/base": "^2.5.1",
     "@scure/bip39": "^2.5.0",
